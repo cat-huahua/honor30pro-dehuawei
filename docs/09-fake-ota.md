@@ -42,3 +42,11 @@ POST https://cqs-drcn.emui.hicloud.com/service/out/sds/v1/queryEnterpriseByDevic
 
 DNS/LAN 假 OTA 能把"检查更新"整条链路接管到本地，但**升级包的密码学验签 + 硬件安全启动**
 仍在华为控制下；与 Singtel 不同（对方信任链可被自签证书打穿），这里卡在 RSA 签名。
+
+## 5. Android 15 伪装的坑（实测）
+
+把 `ro.build.version.sdk` 改成 35 后，华为桌面等 App 会按 `Build.VERSION.SDK_INT>=33` 走新 API 分支
+（如 `PackageManager.PackageInfoFlags.of(long)`），但 Android 12 framework 没有这些类方法 →
+`NoSuchMethodError` 崩溃循环。因此最终采用 **safe 伪装**：`release=15`、型号 `Pixel 8`/`Google`、
+指纹 `google/shiba/shiba:15/...`、`ro.build.version.emui=EmotionUI_15.0.0`，而 **`sdk` 保持 31**；
+软重启框架后桌面正常，Settings「型号代码」显示 Pixel 8。完整 sdk=35 仅作实验选项（`android15`）。
