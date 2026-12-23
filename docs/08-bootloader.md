@@ -75,3 +75,17 @@ u32 id | u8 flags[4] | char name[16] | u64 value
 4. 公开项目 `xuanmou/kirin9905gexploit` 仍在实验阶段：无端到端解锁验证、可能损坏 PCB
 
 风险：拆机、短路、硬件变砖；且即使解锁也**没有** Kirin 990 的 AOSP/主线 Linux ROM。
+
+## 6. boot.img → 内核反汇编（自用工具）
+
+`boot` 分区里内核是 gzip 压缩的 arm64 Image（73 MB）。把 root 后拿到的 `/proc/kallsyms`
+（234,461 个符号）贴回去，可生成带全部符号名的 ELF：
+
+```bash
+scripts/kernel-to-elf.py Image kallsyms_all.txt Image.elf
+llvm-objdump-18 --disassemble --start-address=0xffffffc010466d38 Image.elf
+# ffffffc010466d38 <noop_llseek> ...  与 EBG 偏移表 0x466d38 一致
+```
+
+之后可用 Hopper / REA 按符号名阅读内核代码（例如 futex PI、ashmem、configfs 路径）。
+`Image.elf` 体积 85 MB，存在本地备份目录，不进仓库。
