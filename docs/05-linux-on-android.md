@@ -42,10 +42,24 @@ Android 应用原生运行在宿主里，Kali 只是同内核上的另一个用�
 从 Kali 里 `am start -n <pkg>/<activity>`（或通过 Termux:API / adb）即可拉起 Android 应用。
 不需要在 Kali 里再套模拟器或 Waydroid。
 
+## 模式切换（"GRUB" 的用户态等价物）
+
+bootloader 菜单做不到，但"选华为还是开源"可以用包管理器实现，**不删任何东西**：
+
+```bash
+scripts/mode-switch.sh huawei   # 全部华为包启用 = 原厂体验（默认状态）
+scripts/mode-switch.sh oss      # 停用 108 个华为捆绑/云/追踪包 = 开源/精简模式
+scripts/mode-switch.sh status
+```
+
+手机端：Termux:Widget 快捷方式 `Huawei Mode` / `OSS Mode`（需本 boot 已临时 root 且 Termux 被授权 su），
+`Kali` 快捷方式直接进 Kali。
+
 ## 启动选择器实现
 
 - 默认启动器 → 开源桌面（F-Droid / Droid-ify 可装 Lawnchair、KISS 等）
 - 桌面放 **Kali** 快捷方式（Termux:Widget）→ `scripts/linux/start-kali.sh` 一键进入 Kali 会话
+  （实测：`nethunter -r` → Kali GNU/Linux Rolling，uid=0(fake root)，wifite 2.8.2-2 可用）
 - 可选：Termux:Boot 开机自启模板 `scripts/linux/termux-boot-chooser.sh` →
   开机完成后弹「选择系统」通知（Android / Kali）
   （华为电池管理会杀 Termux，需要在设置里放行自启动）

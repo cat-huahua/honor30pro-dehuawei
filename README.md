@@ -5,10 +5,13 @@
 
 - **临时 root**：内核漏洞 CVE-2026-43499（内存态，不改任何分区，重启即失效）
 - **备份**：全部第三方 APK（含 split）+ 包清单；root 后备份应用内部数据
-- **去华为**：用户态可逆操作（`pm uninstall --user 0` / `pm disable-user`），移除捆绑应用与服务
-- **开源化**：换成开源 Android 应用（F-Droid 生态）
-- **Kali Linux**：Termux / NetHunter 用户态 chroot，做"Android / Kali 选择器"
+- **不做破坏**：华为应用全部保留、默认全部可用（huawei 模式）
+- **模式切换（"GRUB"用户态实现）**：`mode-switch.sh huawei|oss` 一键在「原厂华为体验」与
+  「开源/精简模式」之间切换，纯 `pm enable/disable-user`，不删任何数据
+- **开源化**：F-Droid 生态应用（F-Droid、Droid-ify、Fennec、Open Camera、Organic Maps、Fossify 等）
+- **Kali Linux**：Termux / NetHunter proot rootfs，作为 Android 里的一个 App 运行（已验证 Kali Rolling + wifite）
 - **REA**：对华为系统应用做静态分析（记录脱敏后的结论）
+- **Bootloader 探查**：只读 dump `boot/fastboot/oeminfo`，解析 `OEM_INFO v2.0`，说明为什么软件解锁不通（docs/08）
 
 > **⚠️ 本仓库里的个人信息已全部脱敏**：不含序列号、IMEI、MAC、账号、真实应用清单、照片、
 > 设备日志等。详见 [docs/07-sanitization.md](docs/07-sanitization.md)。
