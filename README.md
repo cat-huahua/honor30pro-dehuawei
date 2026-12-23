@@ -1,0 +1,83 @@
+# honor30pro-dehuawei · 荣耀 30 Pro+ 去华为 / 临时 root / Kali
+
+把一台 **HONOR 30 Pro+（EBG-AN10，Kirin 990 5G，HarmonyOS 4.2.0.121，bootloader 锁死）**
+尽量变成自己能控制的设备：
+
+- **临时 root**：内核漏洞 CVE-2026-43499（内存态，不改任何分区，重启即失效）
+- **备份**：全部第三方 APK（含 split）+ 包清单；root 后备份应用内部数据
+- **去华为**：用户态可逆操作（`pm uninstall --user 0` / `pm disable-user`），移除捆绑应用与服务
+- **开源化**：换成开源 Android 应用（F-Droid 生态）
+- **Kali Linux**：Termux / NetHunter 用户态 chroot，做"Android / Kali 选择器"
+- **REA**：对华为系统应用做静态分析（记录脱敏后的结论）
+
+> **⚠️ 本仓库里的个人信息已全部脱敏**：不含序列号、IMEI、MAC、账号、真实应用清单、照片、
+> 设备日志等。详见 [docs/07-sanitization.md](docs/07-sanitization.md)。
+> **要拿去用，请换用你自己机器的值。**
+
+## ⚖️ 许可证与使用范围
+
+[**MIT License**](LICENSE) © 2026 cat-huahua —— 随便用、改、分发，**不附带任何担保**。
+
+**⚠️ 使用前请读 [NOTICE.md](NOTICE.md) 和 [THIRD-PARTY.md](THIRD-PARTY.md)**：
+
+- 只对你本人拥有或已获明确书面授权的设备使用。
+- MIT **只覆盖作者自己写的代码与文档**；上游项目（IonStack-EBG、EBG-AN00-TempRoot、Magisk、
+  Kali NetHunter、Termux 等）各自遵循原许可证，**本仓库不打包**它们的代码/二进制。
+- 本仓库**不包含**任何解锁 bootloader、fastboot 刷写、写分区的步骤或工具。
+- 作者不对使用后果作任何担保。
+
+---
+
+## 能做到 / 做不到（先说清楚）
+
+| 目标 | 状态 | 说明 |
+|---|---|---|
+| 临时 root（uid=0 + SELinux 行为层 permissive + Magisk live） | ✅ | CVE-2026-43499；每次重启需重跑 |
+| 备份全部 APK / 清单 | ✅ | 无需 root |
+| 备份应用内部数据 | ✅ | 需要临时 root |
+| 用户态去华为（可逆） | ✅ | `pm uninstall --user 0` / `pm disable-user` |
+| 开源 Android 应用替代 | ✅ | F-Droid 等 |
+| Kali Linux（chroot/proot） | ✅ | 内核是 5.10.43；namespace/overlay/binderfs 都开 |
+| 开机选择器 | ⚠️ 用户态替代 | 真正的 bootloader 菜单做不到；用 Termux:Boot + 启动器快捷方式 |
+| 刷 AOSP / LineageOS / 真 Linux ROM | ❌ | bootloader 锁死无官方解锁；Kirin 990 无主线/AOSP 支持 |
+| 内核级双启动（kexec） | ❌ | 内核 `CONFIG_KEXEC` 未开 |
+| BootROM 硬件解锁 | ⚠️ 不碰 | 社区半成品（拆机短接），变砖风险，本项目明确不做 |
+
+## 目录
+
+```
+docs/
+  01-device.md               设备事实（脱敏）
+  02-root-cve-2026-43499.md  漏洞原理、为何本机适用、安全边界
+  03-backup.md               备份方法
+  04-dehuawei.md             去华为分层清单与回滚
+  05-linux-on-android.md     Kali Linux / 启动选择器 / 现实边界
+  06-rea-analysis.md         REA 静态分析记录
+  07-sanitization.md         脱敏规则
+scripts/
+  fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
+  backup-apks.sh             备份全部第三方 APK + 清单
+  dehuawei.sh                分层去华为（dry-run 默认，可逆）
+  verify-offsets.sh          root 后偏移自检（kallsyms 5 锚点）
+  linux/                      Kali / 选择器相关脚本
+```
+
+## 速查
+
+```bash
+# 1) 拉上游 + 临时 root（在自己设备上）
+scripts/fetch-upstream.sh
+EBG_REPO=$HOME/honor30pro-work/IonStack-EBG EXPECT_MODEL=EBG-AN10 \
+  bash $HOME/honor30pro-work/EBG-AN00-TempRoot/ebg-temproot.sh
+
+# 2) 备份 APK
+scripts/backup-apks.sh ~/honor30pro-backup/apks
+
+# 3) 去华为（先看计划）
+scripts/dehuawei.sh --list
+scripts/dehuawei.sh --dry-run tier1
+scripts/dehuawei.sh --apply tier1      # 可 --revert-uninstall tier1 还原
+
+# 4) 偏移自检
+scripts/verify-offsets.sh
+```

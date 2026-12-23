@@ -1,0 +1,34 @@
+# ── 备份与设备数据：绝不进仓库 ──
+*.apk
+*.xapk
+*.obb
+*.zip
+*.tar*
+apks/
+backups/
+manifests/
+
+# ── 设备标识 / 日志 / 取证材料 ──
+*.log
+*.out
+*kallsyms*
+*config.gz
+*config.txt
+device-dump/
+screenshots/
+*.png
+*.jpg
+*.xml
+
+# ── 本机运行产物 ──
+logs/
+tmp/
+__pycache__/
+*.pyc
+.env
+secrets*
+
+# ── 可能含序列号 / IMEI / MAC / 账号的文件名 ──
+*serial*
+*imei*
+*account*
