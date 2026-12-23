@@ -89,3 +89,10 @@ llvm-objdump-18 --disassemble --start-address=0xffffffc010466d38 Image.elf
 
 之后可用 Hopper / REA 按符号名阅读内核代码（例如 futex PI、ashmem、configfs 路径）。
 `Image.elf` 体积 85 MB，存在本地备份目录，不进仓库。
+
+## 7. 内核侧也没有解锁接口
+
+在解压出的内核 Image 的 234,461 个符号与字符串里 grep
+`fastboot|oeminfo|userlock|fblock|rdlock|slock|hwdog`：只命中普通锁原语（`*_unlock`），
+**没有任何 oeminfo/fastboot/解锁相关的驱动或 syscall 接口**。
+即解锁校验完全在加密的 bootloader/TEE 里，内核提权够不到。
