@@ -57,6 +57,8 @@ docs/
   05-linux-on-android.md     Kali Linux / 启动选择器 / 现实边界
   06-rea-analysis.md         REA 静态分析记录
   07-sanitization.md         脱敏规则
+  08-bootloader.md           fastboot/oeminfo 分析：为何软件解锁不通
+  09-fake-ota.md             假 OTA 服务器实验（hosts+BKS 替换，止步于包签名）
 scripts/
   fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
   backup-apks.sh             备份全部第三方 APK + 清单
