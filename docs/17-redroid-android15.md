@@ -97,7 +97,7 @@ Redroid 本身不是为"在真机宿主上裸跑"设计的，直接跑曾把整�
 | 系统设置 | `am start -a android.settings.SETTINGS` 正常打开 Android 15 设置 |
 | adb | `adb connect 127.0.0.1:15555` 可用，可 screencap |
 | 内存 | memcg 约 1.48 GiB / 1.5 GiB 上限；宿主未 OOM |
-| 看门狗 / kill switch | 900s 看门狗实测到点触发：`ns: watchdog timeout, killing container`，容器进程清空、memcg cgroup 0 进程、adb 断开，宿主手机正常（`sys.boot_completed=1`，MemAvailable≈4.8 GiB）；`stop-redroid.sh` 用 marker 校验 PID 后才 kill |
+| 看门狗 / kill switch | 900s 看门狗曾实测到点触发（`ns: watchdog timeout, killing container`，容器进程清空）；为日常「手机只显示 Redroid」常驻，现改为 **7 天兜底**（3024000×200ms），仍保留 `stop-redroid.sh` 手动 kill + memcg 1.5GiB 上限 |
 | 重启宿主保护 | guest 调 `reboot` 被 seccomp 返回 EPERM，整机不重启 |
 
 ## 已知限制
@@ -152,3 +152,24 @@ Redroid 本身不是为"在真机宿主上裸跑"设计的，直接跑曾把整�
 - 实测：用 TermuxService 执行 `50-redroid.sh` 后，Redroid Android 15 在约 35 秒内
   `sys.boot_completed=1`（`ro.build.version.release=15` / `sdk=35`），前台 Launcher3，
   memcg 约 1.31 GiB；全程不依赖 Lawnchair/华为桌面。
+
+## 手机屏幕只显示 Redroid（AVNC 全屏 + droidVNC-NG）
+
+目标：手机物理屏幕只看到 Android 15 Redroid，不看到 Lawnchair / 华为桌面。
+
+Reds 自带 `/vendor/bin/vncserver` 在 `gpu_mode=guest`（SwiftShader）下报
+`error creating EGLImage: 0x300c`（已知 issue，社区结论是 SwiftShader 不支持该 EGLImage 路径）。
+因此改用容器内 **droidVNC-NG**（MediaProjection 截屏 + VNC，兼容 SwiftShader）+ 宿主 **AVNC** 全屏客户端：
+
+- 容器内安装 `/data/local/tmp` 无关的 app：`net.christianbeier.droidvnc_ng`（APK 从 GitHub releases 获取，装在 Redroid 自己的 `/data`）；
+- droidVNC-NG 设置：端口 5900、Scaling 100%（720×1560→VNC 720×1560）、Start on Boot；
+- 容器内 `wm size 720x1560; wm density 320`（与手机 1080×2340 同宽高比，AVNC 放大 1.5 倍无黑边）；
+- 容器内 `cmd uimode night yes` 夜间模式；`svc power stayon true` + 无限息屏；
+- 宿主装 AVNC（`com.gaurav.avnc`），偏好文件写入 `run_info_show_virtual_keys=false` 关闭底部虚拟按键栏；
+- 宿主 `settings put global policy_control immersive.full=*` 隐藏宿主状态栏/导航栏；
+- `scripts/redroid/show-redroid.sh` 自动完成：等 Redroid 开机 → 设置分辨率/夜间模式 →
+  启动 droidVNC-NG 并用 uiautomator 按文字点 `START` / MediaProjection `SHARE SCREEN` →
+  回 Redroid 桌面 → 宿主 AVNC `vnc://127.0.0.1:5900` 全屏。
+- `scripts/root-watch.sh` 在 root 恢复且解锁后触发 `50-redroid.sh` 并后台运行 `show-redroid.sh`；
+  实测手机屏幕只显示 Redroid Android 15 桌面，无 Lawnchair、无宿主状态栏（宿主 Launcher 仍在后台仅作兜底）。
+- 注意：需要电脑侧 adb 参与（临时 root 本身也依赖电脑 root-watch）；Redroid 不重启手机，宿主解锁后即可。

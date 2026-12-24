@@ -22,15 +22,15 @@ void _start(void){
         /* best effort: put container in memcg */
         long cg=sys(56,-100,(long)"/dev/memcg/redroid/cgroup.procs",1,0,0,0);
         if(cg>=0){long n=0;while(buf[n])n++;sys(64,cg,(long)buf,n,0,0,0);sys(57,cg,0,0,0,0,0);}
-        /* watchdog: kill container after 900s max (host safe) */
+        /* watchdog: 7 天兜底（可用 stop-redroid.sh 随时手动 kill；memcg 1.5GiB 仍限内存） */
         int st=0; int done=0;
-        for(int i=0;i<4500;i++){
+        for(int i=0;i<3024000;i++){
             long w=sys(260,p,(long)&st,1,0,0,0); /* wait4 WNOHANG */
             if(w==p||w<0){done=1;break;}
             long ts[2]={0,200000000L}; sys(101,(long)ts,0,0,0,0,0); /* nanosleep 200ms */
         }
         if(!done){
-            S("ns: watchdog timeout, killing container\n");
+            S("ns: watchdog timeout (7d), killing container\n");
             sys(129,p,9,0,0,0,0); /* kill SIGKILL */
             sys(260,p,(long)&st,0,0,0,0);
         }

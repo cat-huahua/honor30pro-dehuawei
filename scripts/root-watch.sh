@@ -56,9 +56,15 @@ check_once() {
     # am start-foreground-service --user 0 直接触发 .termux/boot 脚本。
     if [ "${AUTO_TERMUX_BOOT:-1}" = "1" ] && [ -n "$bid" ] && [ "$bid" != "$TERMUX_BOOT_RUN" ]; then
       if [ "$(dsh 'su -c "test -f /data/data/com.termux/files/home/.termux/boot/50-redroid.sh && echo yes"')" = "yes" ]; then
-        if ! dsh 'su -c "ps -A | grep -q redroid_ns && echo running"' | grep -q running; then
+        was_running=0
+        dsh 'su -c "ps -A | grep -q redroid_ns && echo running"' | grep -q running && was_running=1
+        if [ "$was_running" = "0" ]; then
           say "触发 Termux:Boot 脚本 50-redroid.sh（经 TermuxService，绕过 JobService 限制）"
           dsh 'su -c "am start-foreground-service --user 0 -n com.termux/com.termux.app.TermuxService -a com.termux.service_execute -d com.termux.file:/data/data/com.termux/files/home/.termux/boot/50-redroid.sh --ez com.termux.execute.background true"' >/dev/null
+          if [ "${AUTO_REDROID_VIEW:-1}" = "1" ]; then
+            say "等待 Redroid 启动并用 AVNC 全屏显示（redroid/show-redroid.sh）"
+            ( bash "$HERE/redroid/show-redroid.sh" >>"$LOG" 2>&1 & )
+          fi
         fi
         TERMUX_BOOT_RUN="$bid"
       fi
