@@ -69,6 +69,7 @@ docs/
   11-termux-ai.md            Termux 0.95→0.118、Python、Claude Code/Codex CLI、phone-ctl
   12-kali-desktop-cn.md      Termux:X11 + XFCE、Fcitx5 中文输入、CPU/GPU sysmon
   13-mail-and-wechat.md      邮件账号/授权备份恢复（不掉登录）、微信
+  14-stable-root.md          root 稳定性边界：自动重 root 看门狗、USB 卡住修复
 scripts/
   fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
   backup-apks.sh             备份全部第三方 APK + 清单
@@ -80,6 +81,10 @@ scripts/
   termux-ai-host.sh          把本机 API 配置推到 Termux（不打印/不进 git）
   mail-backup.sh             备份华为邮件账号/授权数据
   harden.sh                  安全体检（--fix 加固）
+  root-watch.sh              常驻看门狗：重启/掉 root 后自动重跑 ebg-temproot.sh
+  root-stabilize.sh          root 后稳定化：Termux su 授权、Doze 白名单、禁 OTA
+  usb-recover.sh             adb offline / 只充电卡住时的自动恢复
+  install-root-watch.sh      安装 systemd --user 自启服务
   linux/                     Kali / 选择器 / 桌面 / AI 安装脚本
 ```
 

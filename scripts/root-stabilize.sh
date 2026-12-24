@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# root 会话内的"稳住"操作（每次自动/手动 root 成功后运行）：
+#   - Magisk su 授权给 shell(2000) 与 Termux uid（Termux 内 AI/脚本可直接 su）
+#   - 把 Termux / Termux:X11 / NetHunter 加进 Doze 白名单，防被省电杀
+#   - persist.sys.root.status=0（防 HwOUC 拿 root 状态做文章）
+#   - 再次确认 OTA 包 disabled
+# 不能做的事：让 root 跨重启（bootloader 锁死，Magisk 是内存态 tmpfs）。
+set -u
+ADB="${ADB:-adb}"
+sh_() { "$ADB" shell "$@" 2>/dev/null | tr -d '\r'; }
+root_sh() { sh_ "su -c '$1'"; }
+
+[ "$(root_sh 'id -u')" = "0" ] || { echo "!! 当前没有 root（先跑 ebg-temproot.sh）" >&2; exit 1; }
+TU="$(root_sh 'stat -c %u /data/data/com.termux')"
+echo "Termux uid = ${TU:-?}"
+
+root_sh "magisk --sqlite \"INSERT OR REPLACE INTO policies(uid,policy,until,logging,notification) VALUES(2000,2,0,1,1)\""
+[ -n "${TU:-}" ] && root_sh "magisk --sqlite \"INSERT OR REPLACE INTO policies(uid,policy,until,logging,notification) VALUES($TU,2,0,1,1)\""
+echo "-- su policies:"; root_sh 'magisk --sqlite "SELECT uid,policy FROM policies"'
+
+for p in com.termux com.termux.x11 com.offsec.nethunter com.termux.boot com.termux.api; do
+  root_sh "dumpsys deviceidle whitelist +$p" >/dev/null 2>&1 && echo "[ok] doze whitelist +$p"
+done
+
+root_sh 'resetprop persist.sys.root.status 0' || sh_ 'setprop persist.sys.root.status 0'
+for p in com.huawei.android.hwouc com.huawei.hms.dupdateengine com.huawei.android.hwupgradeguide; do
+  st="$(root_sh "dumpsys package $p | grep -m1 enabled= | sed 's/.*enabled=/enabled=/'")"
+  case "$st" in
+    *enabled=2*|*enabled=3*|*enabled=4*) echo "[ok] $p 已禁用 ($st)";;
+    *) root_sh "pm disable-user --user 0 $p" >/dev/null 2>&1; echo "[fix] 已禁用 $p";;
+  esac
+done
+echo "root-stabilize 完成（重启后仍需重新 root；见 scripts/root-watch.sh 自动重跑）"
