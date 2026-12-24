@@ -73,7 +73,10 @@ check_once() {
   if [ ! -f "$EBG_DIR/ebg-temproot.sh" ]; then
     say "!! 找不到 $EBG_DIR/ebg-temproot.sh（设 EBG_DIR=...）"; return 1
   fi
-  EBG_REPO="$EBG_REPO" EXPECT_MODEL="${EXPECT_MODEL:-EBG-AN10}" bash "$EBG_DIR/ebg-temproot.sh" >>"$LOG" 2>&1
+  # 我们自己的 android15 伪装会把 ro.product.model 改成 Pixel 8；root 掉线时型号闸门要放行这个伪装值
+  local em model; em="${EXPECT_MODEL:-EBG-AN10}"; model="$(dsh getprop ro.product.model)"
+  case "$model" in Pixel*) [ "$em" = "EBG-AN10" ] && em="$model" ;; esac
+  EBG_REPO="$EBG_REPO" EXPECT_MODEL="$em" bash "$EBG_DIR/ebg-temproot.sh" >>"$LOG" 2>&1
   local rc=$?
   if [ "$rc" -eq 0 ]; then
     say "ebg-temproot.sh 完成，root 已恢复"

@@ -1,4 +1,6 @@
-# honor30pro-dehuawei · 荣耀 30 Pro+ 去华为 / 临时 root / Kali
+# android15-huawei · 荣耀 30 Pro+ 去华为 / 临时 root / Redroid Android 15 / Kali
+
+> 📦 **入口总览：[HACKPACK.md](HACKPACK.md)** —— 整个 hack pack 的目录、已验证状态与安全边界。
 
 把一台 **HONOR 30 Pro+（EBG-AN10，Kirin 990 5G，HarmonyOS 4.2.0.121，bootloader 锁死）**
 尽量变成自己能控制的设备：
@@ -51,6 +53,8 @@
 | Kali 图形桌面 + CPU/GPU 监控 | ✅ | Termux:X11 + XFCE + `sysmon`（/proc/stat、devfreq/Mali、thermal、电池） |
 | 反病毒 + 防黑客加固 | ✅ | Hypatia、RethinkDNS、ClamAV；`scripts/harden.sh` 收紧 su/调试口/假 CA/OTA |
 | 邮件账号不掉登录 | ✅ | `scripts/mail-backup.sh` 整包备份华为邮件数据；OSS 模式保持 `com.huawei.email` 启用 |
+| 手机内 Redroid Android 15 容器（无 VM） | ✅ | 华为内核只当驱动；私有 namespace、memcg 1.5 GiB、900s 看门狗、kill switch、seccomp 禁 reboot；见 docs/17 |
+| 音量上键 eRecovery 白屏 | 📄 只读核查 | 分区哈希与官方 4.2.0.121 包逐字节一致，未被改动；按要求不实测、不 wipe；见 docs/18 |
 
 ## 目录
 
@@ -72,6 +76,8 @@ docs/
   14-stable-root.md          root 稳定性边界：自动重 root 看门狗、USB 卡住修复
   15-android15-vm.md         真·开源 Android 15 虚拟机（电脑 KVM，无华为锁，已测微信/微信键盘）
   16-cat-theme-and-desktop.md 真 Nyan Cat 壁纸（YouTube 帧+用户猫照）、Lawnchair Pixel 桌面（无分类栏）、Winlator 画质/GPU 修复
+  17-redroid-android15.md     手机内 Redroid Android 15 容器：原理、安全边界、部署与实测
+  18-erecovery-and-cleanup.md eRecovery 分区只读比对、白屏分析、去华为不动 eRecovery 的边界
 scripts/
   fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
   backup-apks.sh             备份全部第三方 APK + 清单
@@ -90,6 +96,7 @@ scripts/
   vm-android15.sh            电脑 KVM 跑 AOSP Android 15 虚拟机（setup/start/stop/status/install-apks）
   nyan-theme.py              用猫照片 + 像素 Nyan Cat 生成 .hwt 主题壁纸/预览
   linux/                     Kali / 选择器 / 桌面 / AI 安装脚本
+  redroid/                   手机内 Android 15 容器：start/run/stop、namespace+seccomp helper、build.sh
 ```
 
 ## 速查
