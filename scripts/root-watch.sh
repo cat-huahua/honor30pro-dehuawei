@@ -13,7 +13,7 @@
 #   scripts/install-root-watch.sh     # 安装成 systemd --user 服务（开机自启）
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ADB="${ADB:-adb}"
+ADB="${ADB:-adb}"   # 用 adb -d 只操作 USB 真机，避免误操作模拟器
 EBG_DIR="${EBG_DIR:-$HOME/honor30pro-work/EBG-AN00-TempRoot}"
 EBG_REPO="${EBG_REPO:-$HOME/honor30pro-work/IonStack-EBG}"
 LOG="${ROOT_WATCH_LOG:-$HOME/honor30pro-notes-private/logs/root-watch.log}"
@@ -22,8 +22,8 @@ exec 9>/tmp/honor30pro-root-watch.lock
 flock -n 9 || { echo "另一个 root-watch 已在运行" >&2; exit 0; }
 
 say() { printf '[%s] %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
-state() { timeout 5 "$ADB" get-state 2>/dev/null | tr -d '\r'; }
-dsh() { timeout 10 "$ADB" shell "$@" 2>/dev/null | tr -d '\r'; }
+state() { timeout 5 $ADB -d get-state 2>/dev/null | tr -d '\r'; }
+dsh() { timeout 10 $ADB -d shell "$@" 2>/dev/null | tr -d '\r'; }
 is_root() { dsh 'su -c id' 2>/dev/null | grep -q 'uid=0'; }
 ONCE=0; [ "${1:-}" = "--once" ] && ONCE=1
 STAB_BOOT=""

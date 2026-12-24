@@ -7,8 +7,8 @@
 # 不能做的事：让 root 跨重启（bootloader 锁死，Magisk 是内存态 tmpfs）。
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ADB="${ADB:-adb}"
-sh_() { "$ADB" shell "$@" 2>/dev/null | tr -d '\r'; }
+ADB="${ADB:-adb}"   # sh_ 里加 -d，只操作 USB 真机，避免误操作模拟器
+sh_() { $ADB -d shell "$@" 2>/dev/null | tr -d '\r'; }
 root_sh() { sh_ "su -c '$1'"; }
 
 [ "$(root_sh 'id -u')" = "0" ] || { echo "!! 当前没有 root（先跑 ebg-temproot.sh）" >&2; exit 1; }
@@ -28,7 +28,7 @@ root_sh 'resetprop persist.sys.root.status 0' || sh_ 'setprop persist.sys.root.s
 root_sh 'resetprop ro.product.antimal_protection false' >/dev/null 2>&1 || true
 # 重新应用 Android 15 安全伪装（属性重启会丢；不重启 zygote，不会触发 dexopt）
 if [ -x "$HERE/spoof-android15.sh" ]; then
-  ADB="$ADB" bash "$HERE/spoof-android15.sh" android15-safe >/dev/null 2>&1 && echo "[ok] android15-safe 伪装已应用" || true
+  ADB="$ADB -d" bash "$HERE/spoof-android15.sh" android15-safe >/dev/null 2>&1 && echo "[ok] android15-safe 伪装已应用" || true
 fi
 for p in com.huawei.android.hwouc com.huawei.hms.dupdateengine com.huawei.android.hwupgradeguide; do
   st="$(root_sh "dumpsys package $p | grep -m1 enabled= | sed 's/.*enabled=/enabled=/'")"
