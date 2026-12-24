@@ -1,0 +1,29 @@
+# 用户态开源 APK 清单（host 端下载后 adb install -r；不随仓库分发二进制）
+# 字段: sha256  filename  url
+#
+# ① Termux 全家桶 —— 来自 Kali NetHunter Store（签名 = Offensive Security，sha256 4166abd5…）
+#    设备上旧版 Termux 0.95 是同签名，可以用 install -r 原地升级，/data 里的 Kali rootfs 不动。
+db51ae7d0efce7401df8035fe298fe13ea384833ae9d541d5151eb7885ade22b  com.termux_118.apk  https://store.nethunter.com/repo/com.termux_118.apk
+b8274608b25ed14d2fcb287da5b335554e68d05e3eb0b8eb029d565072355783  com.termux.api_51.apk  https://store.nethunter.com/repo/com.termux.api_51.apk
+32039b26cbc8e3b4ccc7c3c7156a9be87729d00895c1e3c23812835b8c980673  com.termux.boot_7.apk  https://store.nethunter.com/repo/com.termux.boot_7.apk
+dac9598e11e556e04527a4ce645d1e76c2c78fb3150640182dacd93f5b448208  com.termux.widget_13.apk  https://store.nethunter.com/repo/com.termux.widget_13.apk
+4ae457d1db5ef636fc683c9ba9ca83fd8e4c24a6e074bc7177785d5a57381852  com.termux.styling_29.apk  https://store.nethunter.com/repo/com.termux.styling_29.apk
+0c0149e21a0810b263be2f134e8502c0f952e9f47b3c99cfbf8b3edf4c1a832b  com.termux.tasker_6.apk  https://store.nethunter.com/repo/com.termux.tasker_6.apk
+3c55564a9729c6bf1965a06a66561efccc07597a7b64452ee194b40ed0ead1d0  com.termux.window_15.apk  https://store.nethunter.com/repo/com.termux.window_15.apk
+#
+# ② 真·Kali 商店 + NetHunter 官方应用（同签名，可覆盖升级）
+b00fc72b7b549cfc235c6e13d62781c6a81ea08237027ab71414fdd87833bee1  com.offsec.nethunter.store_2026120200.apk  https://store.nethunter.com/repo/com.offsec.nethunter.store_2026120200.apk
+b2da04fc8ac45ffadb860d903fc31048147c57a3215428cce21e9c31fa771ba9  com.offsec.nethunter_2026120500.apk  https://store.nethunter.com/repo/com.offsec.nethunter_2026120500.apk
+36edfa9036279628de97a0dcc45011c2ad8d954b550b09a02dca9f5476af139d  com.offsec.nhterm_2026120200.apk  https://store.nethunter.com/repo/com.offsec.nhterm_2026120200.apk
+0cc8e21c464fcf4f537cb179ed8c25ac581106615c5aa0df2bf569fb7a7e8ccb  com.offsec.nhvnc_13.apk  https://store.nethunter.com/repo/com.offsec.nhvnc_13.apk
+88a8d82800cffb6330ecabbe23fdfebce0032673b07785ecab005bbfc99b7535  com.offsec.nethunter.kex_11525003.apk  https://store.nethunter.com/repo/com.offsec.nethunter.kex_11525003.apk
+#
+# ③ 安全：Hypatia 恶意软件/APK 扫描器（F-Droid）、RethinkDNS 防火墙 + DNS 拦截（F-Droid）
+7262cf1f76a04c91f187b958658aa588d7a313534f5522daa5a9d159297b21da  Hypatia_314.apk  https://f-droid.org/repo/us.spotco.malwarescanner_314.apk
+0e8e5d70496b506038ca4afaef868fadaac6e0b5416b80aa6e139174fa181004  RethinkDNS_709.apk  https://f-droid.org/repo/com.celzero.bravedns_709.apk
+#
+# ④ 中文输入：Fcitx5 for Android 0.1.3（内置拼音/双拼/五笔/仓颉，LGPL-2.1）
+aaeb569fc3e9e8ec532b0ea33be39ce77b143c8add824d172f17356ddc3b9ed2  fcitx5_114.apk  https://f-droid.org/repo/org.fcitx.fcitx5.android_114.apk
+#
+# ⑤ Termux:X11（Termux GitHub release default 构建）
+182e03c287aa60591966bcdb5e9d18940c0bbf06ba02ffdf801f03633412bc8e  termux-x11-default-release.apk  https://github.com/termux/termux-x11/releases

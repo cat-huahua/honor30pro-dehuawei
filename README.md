@@ -45,6 +45,12 @@
 | 刷 AOSP / LineageOS / 真 Linux ROM | ❌ | bootloader 锁死无官方解锁；Kirin 990 无主线/AOSP 支持 |
 | 内核级双启动（kexec） | ❌ | 内核 `CONFIG_KEXEC` 未开 |
 | BootROM 硬件解锁 | ⚠️ 不碰 | 社区半成品（拆机短接），变砖风险，本项目明确不做 |
+| Termux 升级 + Python + Claude Code / Codex CLI | ✅ | NetHunter 同签名 0.95→0.118.0 原地升级，Kali rootfs 不动；`phone-ctl` 让手机上 AI 控制手机 |
+| 真·Kali 商店 / NetHunter 官方套件 | ✅ | 更新 NetHunter Store 2026.4 + NetHunter/nhterm/nhvnc/kex |
+| 中文输入（Android + Kali） | ✅ | Fcitx5 for Android（内置拼音）+ Kali 内 fcitx5-chinese-addons |
+| Kali 图形桌面 + CPU/GPU 监控 | ✅ | Termux:X11 + XFCE + `sysmon`（/proc/stat、devfreq/Mali、thermal、电池） |
+| 反病毒 + 防黑客加固 | ✅ | Hypatia、RethinkDNS、ClamAV；`scripts/harden.sh` 收紧 su/调试口/假 CA/OTA |
+| 邮件账号不掉登录 | ✅ | `scripts/mail-backup.sh` 整包备份华为邮件数据；OSS 模式保持 `com.huawei.email` 启用 |
 
 ## 目录
 
@@ -59,12 +65,22 @@ docs/
   07-sanitization.md         脱敏规则
   08-bootloader.md           fastboot/oeminfo 分析：为何软件解锁不通
   09-fake-ota.md             假 OTA 服务器实验（hosts+BKS 替换，止步于包签名）
+  10-security-antivirus.md   已知漏洞面、Hypatia/RethinkDNS/ClamAV、防黑加固清单
+  11-termux-ai.md            Termux 0.95→0.118、Python、Claude Code/Codex CLI、phone-ctl
+  12-kali-desktop-cn.md      Termux:X11 + XFCE、Fcitx5 中文输入、CPU/GPU sysmon
+  13-mail-and-wechat.md      邮件账号/授权备份恢复（不掉登录）、微信
 scripts/
   fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
   backup-apks.sh             备份全部第三方 APK + 清单
   dehuawei.sh                分层去华为（dry-run 默认，可逆）
   verify-offsets.sh          root 后偏移自检（kallsyms 5 锚点）
-  linux/                      Kali / 选择器相关脚本
+  apk-manifest.txt           用户态开源 APK（Termux/NetHunter/杀毒/输入法）URL+SHA256
+  fetch-userland-apks.sh     下载并校验上面清单
+  install-userland.sh        adb install -r 安装（Termux 同签名升级不丢数据）
+  termux-ai-host.sh          把本机 API 配置推到 Termux（不打印/不进 git）
+  mail-backup.sh             备份华为邮件账号/授权数据
+  harden.sh                  安全体检（--fix 加固）
+  linux/                     Kali / 选择器 / 桌面 / AI 安装脚本
 ```
 
 ## 速查
