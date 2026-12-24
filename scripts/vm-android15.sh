@@ -5,7 +5,8 @@
 #
 # 子命令:
 #   setup [google_apis|default]   下载 SDK/emulator/系统镜像并创建 AVD（默认 google_apis：带 ARM64 翻译）
-#   start [avd]                   启动模拟器（KVM）
+#   start [avd]                   启动模拟器（KVM，默认 4GB/4核）
+#   lite [avd]                    轻量启动（aosp15-lite：2GB/2核/720x1280，优先宿主机 GPU）
 #   stop                          关闭模拟器
 #   status                        查看 adb / Android 版本 / root / ABI
 #   install-apks DIR              把目录里每个包目录的 *.apk 安装进 VM（split 用 install-multiple）
@@ -42,9 +43,10 @@ setup() {
 
 start() {
   local avd="${1:-$AVD}"
+  local memory="${VM_MEMORY:-4096}" cores="${VM_CORES:-4}" gpu="${VM_GPU:-swiftshader_indirect}"
   if "$ADB" devices | grep -q '^emulator-.*device$'; then echo "模拟器已在运行"; return 0; fi
   "$SDK/emulator/emulator" -avd "$avd" -no-snapshot -no-audio -no-boot-anim \
-    -memory 4096 -cores 4 -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
+    -memory "$memory" -cores "$cores" -gpu "$gpu" > /tmp/emulator.log 2>&1 &
   echo $! > /tmp/emulator.pid
   echo "等待启动..."; for i in $(seq 1 60); do
     local st; st=$("$ADB" -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
@@ -73,8 +75,9 @@ install_apks() {
 case "${1:-status}" in
   setup) setup "${2:-google_apis}";;
   start) start "${2:-$AVD}";;
+  lite) VM_MEMORY=2048 VM_CORES=2 VM_GPU=host start "${2:-aosp15-lite}";;
   stop) stop;;
   status) status;;
   install-apks) install_apks "$2";;
-  *) echo "usage: $0 setup [google_apis|default] | start [avd] | stop | status | install-apks DIR" >&2; exit 2;;
+  *) echo "usage: $0 setup [google_apis|default] | start [avd] | lite [avd] | stop | status | install-apks DIR" >&2; exit 2;;
 esac

@@ -29,6 +29,7 @@ scripts/vm-android15.sh setup google_apis
 
 # 2) 启动（KVM，窗口显示在电脑桌面；约 30 秒）
 scripts/vm-android15.sh start
+scripts/vm-android15.sh lite    # 轻量模式：aosp15-lite（2GB/2核/720x1280/宿主机 GPU），日常省资源
 
 # 3) 状态（Android 15 / abilist / root / native bridge）
 scripts/vm-android15.sh status
