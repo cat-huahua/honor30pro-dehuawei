@@ -36,7 +36,7 @@ fi
 UID_TERMUX="$("$ADB" shell 'su -c "stat -c %u /data/data/com.termux"' 2>/dev/null | tr -d '\r')"
 [ -n "$UID_TERMUX" ] || { echo "拿不到 Termux uid（root 没起？）" >&2; exit 1; }
 echo "Termux uid = $UID_TERMUX"
-"$ADB" shell "su -c 'cp /data/local/tmp/ai-env.sh /data/data/com.termux/files/home/.termux/ai-env.sh && chown $UID_TERMUX:$UID_TERMUX /data/data/com.termux/files/home/.termux/ai-env.sh && chmod 600 /data/data/com.termux/files/home/.termux/ai-env.sh'"
+"$ADB" shell "su -c 'mkdir -p /data/data/com.termux/files/home/.termux && chown $UID_TERMUX:$UID_TERMUX /data/data/com.termux/files/home/.termux && cp /data/local/tmp/ai-env.sh /data/data/com.termux/files/home/.termux/ai-env.sh && chown $UID_TERMUX:$UID_TERMUX /data/data/com.termux/files/home/.termux/ai-env.sh && chmod 600 /data/data/com.termux/files/home/.termux/ai-env.sh'"
 "$ADB" shell "su -c 'cp /data/local/tmp/termux-ai-setup.sh /data/data/com.termux/files/home/termux-ai-setup.sh && chown $UID_TERMUX:$UID_TERMUX /data/data/com.termux/files/home/termux-ai-setup.sh && chmod 700 /data/data/com.termux/files/home/termux-ai-setup.sh'"
 echo "== 运行 termux-ai-setup.sh（pkg upgrade / pip / npm 可能较久）=="
 "$ADB" shell "su -c 'cd /data/data/com.termux/files/home && HOME=/data/data/com.termux/files/home PREFIX=/data/data/com.termux/files/usr PATH=/data/data/com.termux/files/usr/bin:/data/data/com.termux/files/home/bin /data/local/tmp/setuid_exec $UID_TERMUX /data/data/com.termux/files/usr/bin/bash /data/data/com.termux/files/home/termux-ai-setup.sh'"

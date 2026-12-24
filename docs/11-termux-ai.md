@@ -69,6 +69,9 @@ ai codex      # 启动 Codex CLI
 
 - Claude Code / Codex 在 Termux home 会读到 `AGENTS.md` / `CLAUDE.md`，里面说明如何用 `phone-ctl`
   控制这台手机（点按、滑动、打开 App、截图、读电池、临时 su 等）。
+- Codex CLI 的 Rust 二进制是给 linux-gnu/musl 的，在 Termux 的 Android bionic 上可能跑不起来；
+  若 `codex` 报平台/动态链接错误，用 Claude Code（纯 Node），或进 Kali chroot 里再
+  `apt install nodejs npm && npm i -g @openai/codex`，然后 `export PATH=$PATH:$HOME/.npm-global/bin`。
 - 需要联网安装 npm 包；如果 Termux 内 DNS/代理不通，先 `termux-wifi-connectioninfo` 或检查网络。
 
 ## phone-ctl 能做什么
