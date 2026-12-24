@@ -70,6 +70,7 @@ docs/
   12-kali-desktop-cn.md      Termux:X11 + XFCE、Fcitx5 中文输入、CPU/GPU sysmon
   13-mail-and-wechat.md      邮件账号/授权备份恢复（不掉登录）、微信
   14-stable-root.md          root 稳定性边界：自动重 root 看门狗、USB 卡住修复
+  15-android15-vm.md         真·开源 Android 15 虚拟机（电脑 KVM，无华为锁，已测微信/微信键盘）
 scripts/
   fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
   backup-apks.sh             备份全部第三方 APK + 清单
@@ -85,6 +86,7 @@ scripts/
   root-stabilize.sh          root 后稳定化：Termux su 授权、Doze 白名单、禁 OTA
   usb-recover.sh             adb offline / 只充电卡住时的自动恢复
   install-root-watch.sh      安装 systemd --user 自启服务
+  vm-android15.sh            电脑 KVM 跑 AOSP Android 15 虚拟机（setup/start/stop/status/install-apks）
   linux/                     Kali / 选择器 / 桌面 / AI 安装脚本
 ```
 

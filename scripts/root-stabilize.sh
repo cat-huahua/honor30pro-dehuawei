@@ -6,6 +6,7 @@
 #   - 再次确认 OTA 包 disabled
 # 不能做的事：让 root 跨重启（bootloader 锁死，Magisk 是内存态 tmpfs）。
 set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
 ADB="${ADB:-adb}"
 sh_() { "$ADB" shell "$@" 2>/dev/null | tr -d '\r'; }
 root_sh() { sh_ "su -c '$1'"; }
@@ -23,6 +24,12 @@ for p in com.termux com.termux.x11 com.offsec.nethunter com.termux.boot com.term
 done
 
 root_sh 'resetprop persist.sys.root.status 0' || sh_ 'setprop persist.sys.root.status 0'
+# 关闭华为 anti-filling/anti-mal 保护开关（否则 pm disable-user 华为桌面/手机管家会被拒）
+root_sh 'resetprop ro.product.antimal_protection false' >/dev/null 2>&1 || true
+# 重新应用 Android 15 安全伪装（属性重启会丢；不重启 zygote，不会触发 dexopt）
+if [ -x "$HERE/spoof-android15.sh" ]; then
+  ADB="$ADB" bash "$HERE/spoof-android15.sh" android15-safe >/dev/null 2>&1 && echo "[ok] android15-safe 伪装已应用" || true
+fi
 for p in com.huawei.android.hwouc com.huawei.hms.dupdateengine com.huawei.android.hwupgradeguide; do
   st="$(root_sh "dumpsys package $p | grep -m1 enabled= | sed 's/.*enabled=/enabled=/'")"
   case "$st" in

@@ -106,3 +106,5 @@ com.huawei.wallet.sdk.walletsdk
 com.huawei.wifiprobqeservice
 com.petal.litegames
 com.tencent.qqlivehuawei
+com.huawei.android.launcher
+com.huawei.systemmanager

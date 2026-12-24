@@ -19,18 +19,19 @@ ORDER=(
   com.offsec.nhvnc_13.apk
   com.offsec.nethunter.kex_11525003.apk
   Hypatia_314.apk
-  RethinkDNS_709.apk
-  fcitx5_114.apk
+  RethinkDNS_arm64_703.apk
+  fcitx5_arm64_112.apk
   termux-x11-default-release.apk
 )
 FAIL=0
 for f in "${ORDER[@]}"; do
   p="$DIR/$f"
   if [ ! -f "$p" ]; then echo "[skip] $f 不存在"; FAIL=1; continue; fi
-  out="$(timeout 300 "$ADB" install -r "$p" 2>&1 | tr -d '\r' | tail -1)"
-  case "$out" in
-    Success*) echo "[ok]   $f" ;;
-    *)        echo "[FAIL] $f -> $out" >&2; FAIL=1 ;;
-  esac
+  raw="$(timeout 300 "$ADB" install -r "$p" 2>&1 | tr -d '\r')"
+  if echo "$raw" | grep -q '^Success'; then
+    echo "[ok]   $f"
+  else
+    echo "[FAIL] $f -> $(echo "$raw" | grep -v '^Performing' | tail -1)" >&2; FAIL=1
+  fi
 done
 exit "$FAIL"

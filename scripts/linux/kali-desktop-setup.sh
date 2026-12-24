@@ -12,7 +12,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   fonts-noto-cjk fonts-wqy-microhei \
   tigervnc-standalone-server \
   htop procps psmisc curl ca-certificates \
-  clamav clamtk \
+  clamav \
   xdg-utils xterm
 
 echo "== 2/5 中文 locale =="
@@ -104,7 +104,7 @@ MON
 chmod +x /usr/local/bin/sysmon
 
 echo "== 5/5 ClamAV 病毒库（约 300MB，慢可跳过）=="
-( freshclam || true ) || true
+if [ "${SKIP_FRESHCLAM:-0}" != "1" ]; then timeout 240 freshclam || true; fi
 
 echo "完成。回到 Termux 运行 start-kali-desktop.sh 即可看到 XFCE 桌面；"
 echo "Kali 内输入法：Ctrl+空格 切换拼音；GPU/CPU 监控：sysmon 5 1"

@@ -16,10 +16,21 @@ pkg install -y python nodejs-lts git openssh termux-api nano vim tmux jq curl
 echo "== 3/6 python 包 =="
 python -m pip install --upgrade pip wheel
 
-echo "== 4/6 AI CLI (Claude Code / Codex) =="
-# 两个都装；版本跟随 npm 最新。装不上不致命，稍后重试。
-npm install -g @anthropic-ai/claude-code || echo "[warn] claude-code 安装失败"
-npm install -g @openai/codex || echo "[warn] codex 安装失败"
+echo "== 4/6 AI CLI (Claude Code) =="
+# 新版 Claude Code 2.x 是原生二进制（npm 上没有 android 平台包）；
+# 1.0.128 是纯 JS，Termux 的 Node 直接能跑。Codex 是 glibc 原生二进制，
+# 在 Termux bionic 上不可用——要 Codex 请进 Kali chroot 装（见 docs/11）。
+npm install -g @anthropic-ai/claude-code@1.0.128 || echo "[warn] claude-code 安装失败"
+# 覆盖 npm 生成的 /usr/bin/env 符号链接：Termux 里 /usr/bin/env 不存在，
+# 直接用 bash + node 调 cli.js。
+if [ -f "$PREFIX/lib/node_modules/@anthropic-ai/claude-code/cli.js" ]; then
+  rm -f "$PREFIX/bin/claude"
+  cat > "$PREFIX/bin/claude" <<'CLW'
+#!/data/data/com.termux/files/usr/bin/bash
+exec node /data/data/com.termux/files/usr/lib/node_modules/@anthropic-ai/claude-code/cli.js "$@"
+CLW
+  chmod 755 "$PREFIX/bin/claude"
+fi
 
 echo "== 5/6 phone-ctl 手机控制助手 =="
 mkdir -p "$HOME/bin" "$HOME/.termux" "$HOME/.shortcuts"
@@ -28,7 +39,20 @@ cat > "$HOME/bin/phone-ctl" <<'CTL'
 # phone-ctl —— 让 Termux 里的 AI/agent 控制本机 Android
 # 用法见 phone-ctl help
 set -u
-run() { "$@" 2>/dev/null; }
+export PATH="$PATH:/system/bin:/system/xbin:/product/bin"
+SU="$(command -v su 2>/dev/null || true)"; [ -x "$SU" ] || SU=/debug_ramdisk/su
+have_root() { [ -x "$SU" ] && "$SU" -c true >/dev/null 2>&1; }
+# Termux uid 没有 DUMP/INJECT_EVENTS 等权限：有临时 root 就经 su 执行系统命令
+priv() {
+  if have_root; then
+    local q="" a
+    for a in "$@"; do q="$q $(printf '%q' "$a")"; done
+    "$SU" -c "$q" 2>/dev/null
+  else
+    "$@" 2>/dev/null
+  fi
+}
+run() { priv "$@"; }
 need_api() { command -v "termux-$1" >/dev/null 2>&1 || { echo "缺少 termux-$1/termux-api 包或 Termux:API 应用" >&2; return 1; }; }
 case "${1:-help}" in
   help) cat <<'EOF'
