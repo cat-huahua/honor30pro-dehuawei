@@ -1,11 +1,14 @@
 #!/system/bin/sh
 # Kill switch: kill container PID-namespace init; kernel reaps all descendants.
 P=$(cat /data/local/tmp/redroid/container.pid 2>/dev/null)
-if [ -n "$P" ]; then
+# Verify PID still belongs to our container before killing (PID may have been reused after watchdog exit).
+if [ -n "$P" ] && [ -e "/proc/$P" ] && [ -e "/proc/$P/root/redroid.marker" ]; then
   echo "killing container pid $P"
   kill -9 "$P" 2>/dev/null
   sleep 1
   kill -9 "$P" 2>/dev/null
+else
+  echo "container pid ${P:-<none>} not running (or stale pidfile); skipping pid kill"
 fi
 # kill any leftover unshare/redroid pivot helpers started from our rootfs
 for p in $(ls /proc 2>/dev/null | grep -E '^[0-9]+$'); do

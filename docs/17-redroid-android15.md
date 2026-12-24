@@ -97,7 +97,7 @@ Redroid 本身不是为"在真机宿主上裸跑"设计的，直接跑曾把整�
 | 系统设置 | `am start -a android.settings.SETTINGS` 正常打开 Android 15 设置 |
 | adb | `adb connect 127.0.0.1:15555` 可用，可 screencap |
 | 内存 | memcg 约 1.48 GiB / 1.5 GiB 上限；宿主未 OOM |
-| 看门狗 / kill switch | `stop-redroid.sh` 与 900s 定时 SIGKILL 都会清掉整个 PID namespace |
+| 看门狗 / kill switch | 900s 看门狗实测到点触发：`ns: watchdog timeout, killing container`，容器进程清空、memcg cgroup 0 进程、adb 断开，宿主手机正常（`sys.boot_completed=1`，MemAvailable≈4.8 GiB）；`stop-redroid.sh` 用 marker 校验 PID 后才 kill |
 | 重启宿主保护 | guest 调 `reboot` 被 seccomp 返回 EPERM，整机不重启 |
 
 ## 已知限制

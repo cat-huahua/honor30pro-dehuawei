@@ -8,6 +8,7 @@ LOG=/data/local/tmp/redroid/boot.log
 exec >"$LOG" 2>&1
 
 mount --bind "$ROOT" "$ROOT" || exit 1
+touch "$ROOT/redroid.marker" 2>/dev/null || true
 mount -t tmpfs tmpfs "$ROOT/dev" || exit 1
 mount -t proc proc "$ROOT/proc" || exit 1
 # host kernel cmdline belongs to HarmonyOS; give guest a clean Android bootconfig
