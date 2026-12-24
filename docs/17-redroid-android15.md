@@ -132,3 +132,23 @@ Redroid 本身不是为"在真机宿主上裸跑"设计的，直接跑曾把整�
 - [`scripts/redroid/run-redroid.sh`](../scripts/redroid/run-redroid.sh) —— memcg 限额 + 启动
 - [`scripts/redroid/stop-redroid.sh`](../scripts/redroid/stop-redroid.sh) —— kill switch
 - [`scripts/redroid/build.sh`](../scripts/redroid/build.sh) —— 静态交叉编译 helper
+
+## Termux:Boot 自动启动（实测结论 + 绕过办法）
+
+- 实测 HarmonyOS 4.2 / Android 12 上 **Termux:Boot v0.7 的 BootReceiver 能收到广播并调度 `BootJobService`**，
+  但 `BootJobService` 里调用 `startForegroundService(TermuxService)` 无法把 TermuxService 拉起来，
+  `~/.termux/boot/` 脚本不会执行（手动 `am start-foreground-service --user 0 ...` 则正常）。
+- 另外在真机开机解锁时，系统 `BOOT_COMPLETED` 有序广播在部分情况下会排队很慢/卡住
+  （`dumpsys activity broadcasts` 里 `dispatchTime=--`）；因此不能把日常自动启动完全押在 Termux:Boot 上。
+- 已修好的两个前置问题：
+  - `.termux/termux.properties` 缺换行导致 `allow-external-apps` 被拼坏（`trueallow-external-apps=true`）；
+  - `root-stabilize.sh` 原来用 `dumpsys deviceidle whitelist +pkg` 不会真正加白名单，已改为
+    `cmd deviceidle whitelist +pkg`。
+- 绕过方案（已写进 `scripts/root-watch.sh`）：电脑侧 root-watch 在临时 root 恢复、屏幕解锁后，
+  用 `am start-foreground-service --user 0 -n com.termux/com.termux.app.TermuxService ...` 直接触发
+  `~/.termux/boot/50-redroid.sh`。脚本模板见
+  [`scripts/redroid/termux-boot-50-redroid.sh`](../scripts/redroid/termux-boot-50-redroid.sh)：
+  等 `su -c id` 为 uid=0 后执行 `run-redroid.sh` 启动 Redroid Android 15。
+- 实测：用 TermuxService 执行 `50-redroid.sh` 后，Redroid Android 15 在约 35 秒内
+  `sys.boot_completed=1`（`ro.build.version.release=15` / `sdk=35`），前台 Launcher3，
+  memcg 约 1.31 GiB；全程不依赖 Lawnchair/华为桌面。

@@ -29,6 +29,7 @@ ONCE=0; [ "${1:-}" = "--once" ] && ONCE=1
 STAB_BOOT=""
 OFFLINE_COUNT=0
 GPU_BOOST=""
+TERMUX_BOOT_RUN=""
 
 check_once() {
   local st; st="$(state)"
@@ -49,6 +50,18 @@ check_once() {
       say "root 在线 (boot_id=$bid)，执行 root-stabilize"
       bash "$HERE/root-stabilize.sh" >>"$LOG" 2>&1 || true
       STAB_BOOT="$bid"
+    fi
+    # Termux:Boot 的 BootJobService 在 HarmonyOS 4.2 上拉不起 TermuxService；
+    # 这里在 root 已恢复且屏幕已解锁（Termux CE 数据可见）后，由电脑侧用
+    # am start-foreground-service --user 0 直接触发 .termux/boot 脚本。
+    if [ "${AUTO_TERMUX_BOOT:-1}" = "1" ] && [ -n "$bid" ] && [ "$bid" != "$TERMUX_BOOT_RUN" ]; then
+      if [ "$(dsh 'su -c "test -f /data/data/com.termux/files/home/.termux/boot/50-redroid.sh && echo yes"')" = "yes" ]; then
+        if ! dsh 'su -c "ps -A | grep -q redroid_ns && echo running"' | grep -q running; then
+          say "触发 Termux:Boot 脚本 50-redroid.sh（经 TermuxService，绕过 JobService 限制）"
+          dsh 'su -c "am start-foreground-service --user 0 -n com.termux/com.termux.app.TermuxService -a com.termux.service_execute -d com.termux.file:/data/data/com.termux/files/home/.termux/boot/50-redroid.sh --ez com.termux.execute.background true"' >/dev/null
+        fi
+        TERMUX_BOOT_RUN="$bid"
+      fi
     fi
     # 麒麟 990 的 gpu_scene_aware 调速器认不出 Winlator/Wine 的 GPU 负载，
     # 跑太鼓达人时 GPU 一直停在 166MHz。前台是 Taiko819 时把最低频拉到 600MHz。
