@@ -17,6 +17,7 @@
 | Pixel/iPhone 化 + 真 Nyan Cat 壁纸 | [docs/16](docs/16-cat-theme-and-desktop.md) · [scripts/nyan-theme.py](scripts/nyan-theme.py) | ✅ 已应用 |
 | Winlator 画质/GPU 锁频修复 | [docs/16](docs/16-cat-theme-and-desktop.md) · [scripts/root-watch.sh](scripts/root-watch.sh) | ✅ 实测 |
 | 手机内 Redroid **Android 15** 容器（无 VM） | [docs/17](docs/17-redroid-android15.md) · [scripts/redroid/](scripts/redroid/) | ✅ 已启动到 Android 15 桌面/设置 |
+| eRecovery wipe 前备份 Redroid（否则会被格式化） | [docs/18](docs/18-erecovery-and-cleanup.md) · [backup](scripts/redroid/backup-redroid.sh) / [restore](scripts/redroid/restore-redroid.sh) | ✅ 脚本就绪 |
 | 电脑 KVM Android 15 AVD | [docs/15](docs/15-android15-vm.md) · [scripts/vm-android15.sh](scripts/vm-android15.sh) | ✅（用户裁定：太重，作为备选） |
 | eRecovery / 音量上键白屏的只读核查 | [docs/18](docs/18-erecovery-and-cleanup.md) | ✅ 分区哈希与官方包一致，未测试未改动 |
 | Bootloader/OTA 逆向结论（只读、无解锁工具） | [docs/08](docs/08-bootloader.md) · [docs/09](docs/09-fake-ota.md) | 📄 分析记录 |

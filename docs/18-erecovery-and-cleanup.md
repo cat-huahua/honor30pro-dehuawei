@@ -50,3 +50,30 @@
 **不能也不该做**的：删 `/system` 里的华为组件、格式化为"纯 AOSP"、改写 eRecovery、清 `/data`
 （那会丢数据且可能触发找回/激活锁）。"清空 Android 内部"如果指 factory reset，本质就是 wipe 数据，
 与保留数据/个人应用的目标冲突，因此没有执行，也不会在未备份且未授权的情况下去测试。
+
+## 如果以后真的用 eRecovery 选 "wipe data"，Redroid 会不会被清？
+
+**会。** Redroid 当前数据放在 `/data/local/tmp/redroid/`（rootfs + data + 脚本），
+它就在 userdata（`/data`）分区里；eRecovery 的清数据/恢复出厂会格式化整个 userdata，
+所以 `/data/local/tmp/redroid` 会和其它用户数据一起被清掉。
+
+为什么不能"改 eRecovery 只清别的、保留 redroid"：
+
+- `erecovery` / `erecovery_ramdisk` 是华为签名镜像，并且有 `erecovery_vbmeta` + AVB 校验；
+  改动任意字节都会校验失败。本机 bootloader 锁死、没有签名私钥，**没有任何安全办法修改
+  eRecovery 的 wipe 逻辑**；强行刷写只会变砖，本项目不做。
+- 手机内部没有"工厂重置不清"的可用大分区：`/cache` 太小，`/vendor`/`/system` 是只读+校验，
+  `/data` 全在 userdata 里；当前也没有插 NM 卡/外置存储（`/storage` 只有内部 emulated）。
+
+所以要在 wipe data 后保留 Android 15 容器，只能把副本放在**不会被格式化**的地方：
+
+1. **电脑备份（推荐）**：擦除前运行
+   `scripts/redroid/backup-redroid.sh /path/redroid-backup.tar.gz`
+   （只保应用数据可加 `--data-only`，rootfs 可用公开 Redroid 镜像重新解包）；
+   擦除并重新开 USB 调试、恢复临时 root 后，用
+   `scripts/redroid/restore-redroid.sh /path/redroid-backup.tar.gz` 恢复。
+2. **外置 NM 卡 / USB OTG（可选，本机目前未插）**：把备份放外置存储；注意普通 vfat/exfat
+   不支持 symlink 和 Unix 权限，rootfs 不能直接放上面，需要放一个 ext4 镜像文件再 loop 挂载，
+   而且要先确认 eRecovery 没有勾选"同时清除外置存储"。
+3. **注意**：factory reset 后 FRP / 华为账号找回可能要求验证，且 USB 调试授权会清空，
+   需要重新打开 USB 调试才能让电脑侧 root-watch 再提权。所以 wipe 前务必先做备份。

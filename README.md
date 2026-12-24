@@ -96,7 +96,7 @@ scripts/
   vm-android15.sh            电脑 KVM 跑 AOSP Android 15 虚拟机（setup/start/stop/status/install-apks）
   nyan-theme.py              用猫照片 + 像素 Nyan Cat 生成 .hwt 主题壁纸/预览
   linux/                     Kali / 选择器 / 桌面 / AI 安装脚本
-  redroid/                   手机内 Android 15 容器：start/run/stop、namespace+seccomp helper、build.sh
+  redroid/                   手机内 Android 15 容器：start/run/stop、backup/restore、namespace+seccomp helper、build.sh
 ```
 
 ## 速查
