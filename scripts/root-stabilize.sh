@@ -20,7 +20,7 @@ root_sh "magisk --sqlite \"INSERT OR REPLACE INTO policies(uid,policy,until,logg
 echo "-- su policies:"; root_sh 'magisk --sqlite "SELECT uid,policy FROM policies"'
 
 for p in com.termux com.termux.x11 com.offsec.nethunter com.termux.boot com.termux.api; do
-  root_sh "dumpsys deviceidle whitelist +$p" >/dev/null 2>&1 && echo "[ok] doze whitelist +$p"
+  root_sh "cmd deviceidle whitelist +$p" >/dev/null 2>&1 && echo "[ok] doze whitelist +$p"
 done
 
 root_sh 'resetprop persist.sys.root.status 0' || sh_ 'setprop persist.sys.root.status 0'
