@@ -28,6 +28,7 @@ is_root() { dsh 'su -c id' 2>/dev/null | grep -q 'uid=0'; }
 ONCE=0; [ "${1:-}" = "--once" ] && ONCE=1
 STAB_BOOT=""
 OFFLINE_COUNT=0
+GPU_BOOST=""
 
 check_once() {
   local st; st="$(state)"
@@ -48,6 +49,20 @@ check_once() {
       say "root 在线 (boot_id=$bid)，执行 root-stabilize"
       bash "$HERE/root-stabilize.sh" >>"$LOG" 2>&1 || true
       STAB_BOOT="$bid"
+    fi
+    # 麒麟 990 的 gpu_scene_aware 调速器认不出 Winlator/Wine 的 GPU 负载，
+    # 跑太鼓达人时 GPU 一直停在 166MHz。前台是 Taiko819 时把最低频拉到 600MHz。
+    if dsh 'dumpsys activity activities' | grep -q 'mResumedActivity.*com.taiko819.winlator'; then
+      # 华为 perf HAL 偶尔会把 min_freq 改回 166，所以前台期间每轮都重写
+      if [ "$(dsh 'su -c "cat /sys/class/devfreq/gpufreq/min_freq"')" != "600000000" ]; then
+        dsh 'su -c "echo 600000000 > /sys/class/devfreq/gpufreq/min_freq"' >/dev/null
+      fi
+      if [ "$GPU_BOOST" != "on" ]; then
+        GPU_BOOST=on; say "Taiko819 前台 → GPU min_freq=600MHz"
+      fi
+    elif [ "$GPU_BOOST" != "off" ]; then
+      dsh 'su -c "echo 166000000 > /sys/class/devfreq/gpufreq/min_freq"' >/dev/null
+      GPU_BOOST=off; [ -n "$GPU_BOOST" ] && say "Taiko819 不在前台 → GPU min_freq 恢复 166MHz"
     fi
     return 0
   fi

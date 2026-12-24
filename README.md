@@ -71,7 +71,7 @@ docs/
   13-mail-and-wechat.md      邮件账号/授权备份恢复（不掉登录）、微信
   14-stable-root.md          root 稳定性边界：自动重 root 看门狗、USB 卡住修复
   15-android15-vm.md         真·开源 Android 15 虚拟机（电脑 KVM，无华为锁，已测微信/微信键盘）
-  16-cat-theme-and-desktop.md Nyan Cat 猫主题（用户猫照）、Pixel 通知栏、Fast Draw 按类型分类桌面
+  16-cat-theme-and-desktop.md 真 Nyan Cat 壁纸（YouTube 帧+用户猫照）、Lawnchair Pixel 桌面（无分类栏）、Winlator 画质/GPU 修复
 scripts/
   fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
   backup-apks.sh             备份全部第三方 APK + 清单
