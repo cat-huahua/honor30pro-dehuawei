@@ -1,5 +1,9 @@
 # 19 · Meao：仿 iPhone + 猫猫按钮 + 自动猫壁纸/视频的原生桌面
 
+> 状态（2026-12-25）：用户已把 Honor 手机切回**华为原厂桌面/手势导航**，Meao APK 已卸载、`meao-wallpapers.timer` 已停用；
+> `root-stabilize.sh` 已去掉 Meao 专属导航/appops 逻辑，只保留 root 授权、广告拦截（AdGuard DNS）、Android 15 属性伪装等。
+> 本目录代码保留，需要时可重新安装 `scripts/meao/install-meao.sh`。
+
 ## 为什么换掉 Redroid 全屏显示
 Redroid（Android 15）+ AVNC 在手机上是通过 VNC 画面串流：
 - SwiftShader 软件渲染 + droidVNC 截屏 → 卡顿/延迟，手感慢；
