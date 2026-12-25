@@ -93,6 +93,8 @@ public class HomeView extends View {
     private String wpSel = "";
     private String wpSig = "";
     private boolean wpFadeStatic = false;
+    private String dockPrefSig = "";
+    private long dockCalcAt = 0;
 
     private int lastMinute = -1;
     private boolean attached = false;
@@ -328,6 +330,8 @@ public class HomeView extends View {
         });
         pickDock();
         applyFilters();
+        dockPrefSig = dockPrefSigNow();
+        dockCalcAt = System.currentTimeMillis();
     }
 
     private void applyFilters() {
@@ -460,23 +464,94 @@ public class HomeView extends View {
         return it;
     }
 
-    private void pickDock() {
-        dockApps.clear();
+    private String dockPrefSigNow() {
+        SharedPreferences sp = getContext().getSharedPreferences(MeaoTheme.PREFS, Context.MODE_PRIVATE);
+        return sp.getString("dock_0", "") + "|" + sp.getString("dock_1", "") + "|"
+                + sp.getString("dock_2", "") + "|" + sp.getString("dock_3", "");
+    }
+
+    private boolean containsPkg(ArrayList<AppItem> list, String pkg) {
+        if (pkg == null) return false;
+        for (AppItem a : list) if (pkg.equals(a.pkg)) return true;
+        return false;
+    }
+
+    private AppItem findInApps(String pkg) {
+        if (pkg == null) return null;
+        for (AppItem a : apps) if (pkg.equals(a.pkg)) return a;
+        return null;
+    }
+
+    private AppItem resolveDockEntry(String val) {
+        if (val == null || val.isEmpty()) return null;
+        String[] parts = val.split("\\|");
+        String pkg = parts.length > 0 ? parts[0] : "";
+        String cls = parts.length > 1 ? parts[1] : "";
+        if (pkg.isEmpty()) return null;
+        if (pkg.equals("com.huawei.photos") || pkg.equals("com.huawei.ohos.photos")) return huaweiGalleryItem();
+        AppItem found = null;
+        for (AppItem a : apps) {
+            if (!pkg.equals(a.pkg)) continue;
+            if (found == null) found = a;
+            if (!cls.isEmpty() && cls.equals(a.cls)) { found = a; break; }
+        }
+        return found;
+    }
+
+    private ArrayList<AppItem> defaultDock() {
+        ArrayList<AppItem> out = new ArrayList<>();
         ArrayList<AppItem> used = new ArrayList<>();
         AppItem phone = findByPackage("org.fossify.phone", used);
         if (phone == null) phone = findApp(new String[]{"dialer", "contacts", "phone", "telecom"}, new String[]{"电话", "拨号", "联系人", "phone", "dialer"}, false, used);
-        if (phone != null) { dockApps.add(phone); used.add(phone); }
+        if (phone != null) { out.add(phone); used.add(phone); }
         AppItem msg = findByPackage("org.fossify.messages", used);
         if (msg == null) msg = findApp(new String[]{"mms", "messaging", "sms"}, new String[]{"信息", "短信", "messages"}, false, used);
-        if (msg != null) { dockApps.add(msg); used.add(msg); }
+        if (msg != null) { out.add(msg); used.add(msg); }
         AppItem browser = findByPackage("org.mozilla.fennec_fdroid", used);
         if (browser == null) browser = findApp(new String[]{"fennec", "firefox", "browser", "chrome", "quark"}, new String[]{"浏览器", "browser", "fennec"}, false, used);
-        if (browser != null) { dockApps.add(browser); used.add(browser); }
-        dockApps.add(huaweiGalleryItem());
+        if (browser != null) { out.add(browser); used.add(browser); }
+        if (!containsPkg(out, "com.huawei.photos") && !containsPkg(out, "com.huawei.ohos.photos")) out.add(huaweiGalleryItem());
         for (AppItem a : apps) {
-            if (dockApps.size() >= 4) break;
-            if (!used.contains(a)) { dockApps.add(a); used.add(a); }
+            if (out.size() >= 4) break;
+            if (!containsPkg(out, a.pkg)) { out.add(a); used.add(a); }
         }
+        while (out.size() > 4) out.remove(out.size() - 1);
+        return out;
+    }
+
+    /** Dock 4 个应用：有自定义偏好(dock_0..3)用自定义；否则按 7 天使用频率自动选，不足补默认。 */
+    private void pickDock() {
+        dockApps.clear();
+        ArrayList<AppItem> defs = defaultDock();
+        SharedPreferences sp = getContext().getSharedPreferences(MeaoTheme.PREFS, Context.MODE_PRIVATE);
+        boolean custom = sp.contains("dock_0") || sp.contains("dock_1") || sp.contains("dock_2") || sp.contains("dock_3");
+        if (custom) {
+            for (int i = 0; i < 4; i++) {
+                AppItem it = resolveDockEntry(sp.getString("dock_" + i, ""));
+                if (it != null && !containsPkg(dockApps, it.pkg)) dockApps.add(it);
+            }
+            for (AppItem d : defs) { if (dockApps.size() >= 4) break; if (!containsPkg(dockApps, d.pkg)) dockApps.add(d); }
+            for (AppItem a : apps) { if (dockApps.size() >= 4) break; if (!containsPkg(dockApps, a.pkg)) dockApps.add(a); }
+            while (dockApps.size() > 4) dockApps.remove(4);
+            return;
+        }
+        // 自动：按使用频率（启动次数优先，前台时长为辅）
+        SharedPreferences secret = secretPrefs();
+        Set<String> hidden = secret.getStringSet("hidden", new HashSet<String>());
+        ArrayList<UsageRank.Rank> ranks = UsageRank.rank(getContext(), 7);
+        for (UsageRank.Rank rk : ranks) {
+            if (dockApps.size() >= 4) break;
+            String pkg = rk.pkg;
+            if (pkg == null || pkg.equals(getContext().getPackageName())) continue;
+            AppItem it = findInApps(pkg);
+            if (it == null) continue;
+            if (hidden.contains(it.pkg) || hidden.contains(it.pkg + "/" + it.cls)) continue;
+            if (containsPkg(dockApps, it.pkg)) continue;
+            if (pkg.equals("com.huawei.photos") || pkg.equals("com.huawei.ohos.photos")) it = huaweiGalleryItem();
+            dockApps.add(it);
+        }
+        for (AppItem d : defs) { if (dockApps.size() >= 4) break; if (!containsPkg(dockApps, d.pkg)) dockApps.add(d); }
+        for (AppItem a : apps) { if (dockApps.size() >= 4) break; if (!containsPkg(dockApps, a.pkg)) dockApps.add(a); }
         while (dockApps.size() > 4) dockApps.remove(dockApps.size() - 1);
     }
 
@@ -723,6 +798,15 @@ public class HomeView extends View {
                 openLibrary();
             }
             buildFallbackShader();
+            String sig = dockPrefSigNow();
+            long now = System.currentTimeMillis();
+            boolean custom = !sig.replace("|", "").isEmpty();
+            if (!sig.equals(dockPrefSig) || (!custom && now - dockCalcAt > 60000L)) {
+                dockPrefSig = sig;
+                dockCalcAt = now;
+                pickDock();
+                applyFilters();
+            }
             invalidate();
         }
     }

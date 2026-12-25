@@ -56,6 +56,12 @@
             android:name=".MotionCuesService"
             android:exported="false" />
         <activity
+            android:name=".DockPickerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+        <activity
             android:name=".RecentsActivity"
             android:exported="false"
             android:screenOrientation="portrait"

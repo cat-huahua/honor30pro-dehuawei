@@ -377,6 +377,7 @@ public class SettingsActivity extends Activity {
             rows.add(row("huawei_settings", "华为设置（原厂完整设置）", "直接打开华为原厂设置主页面（不含华为账号）", false, false));
             rows.add(row("library", "应用资源库（全部应用）", "Hacker / Tools / Huawei / 社交 / 媒体 / 学习 / 游戏", false, false));
             rows.add(row("search", "搜索应用", "搜索所有应用（含隐藏应用）", false, false));
+            rows.add(row("dock", "Dock 应用（底部 4 个）", "默认按使用频率自动选；点进去可手动替换 4 个应用", false, false));
 
             addSection("显示与主题 Display & Theme");
             rows.add(row("motion", "晕车模式 Vehicle Motion Cues",
@@ -785,6 +786,10 @@ public class SettingsActivity extends Activity {
         else if ("huawei_settings".equals(key)) openSystemSettings();
         else if ("library".equals(key)) openAppLibrary();
         else if ("search".equals(key)) openSearch();
+        else if ("dock".equals(key)) {
+            try { startActivity(new Intent(this, DockPickerActivity.class)); }
+            catch (Throwable t) { toast("无法打开 Dock 设置"); }
+        }
         else if ("display".equals(key)) openActions("android.settings.DISPLAY_SETTINGS", Settings.ACTION_SETTINGS);
         else if ("wlan_settings".equals(key)) openActions("android.settings.WIFI_SETTINGS", Settings.ACTION_WIFI_SETTINGS);
         else if ("wlan_advanced".equals(key)) openComponent("com.android.settings",

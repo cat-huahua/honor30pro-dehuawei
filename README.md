@@ -54,7 +54,7 @@
 | 反病毒 + 防黑客加固 | ✅ | Hypatia、RethinkDNS、ClamAV；`scripts/harden.sh` 收紧 su/调试口/假 CA/OTA |
 | 邮件账号不掉登录 | ✅ | `scripts/mail-backup.sh` 整包备份华为邮件数据；OSS 模式保持 `com.huawei.email` 启用 |
 | 手机内 Redroid Android 15 容器（无 VM） | ✅ | 华为内核只当驱动；私有 namespace、memcg 1.5 GiB、900s 看门狗、kill switch、seccomp 禁 reboot；见 docs/17 |
-| Meao 仿 iPhone 猫猫桌面（原生，非 VNC） | ✅ | `scripts/meao/`：Android 15 浅色 Material You 主屏+文件夹+资源库/搜索/隐藏、Android 15 风格 Meao Settings(~55 按钮，仿华为完整设置去账号/去广告)、自绘最近任务(上滑不再露华为)、猫脸 Huawei 图库 + Meao Photos 一键成片、晕车模式、可配置飞行模式、AdGuard DNS 去广告、静态/轮播猫壁纸、底部正常 Android 三键栏；见 docs/19 |
+| Meao 仿 iPhone 猫猫桌面（原生，非 VNC） | ✅ | `scripts/meao/`：Android 15 浅色 Material You 主屏+文件夹+资源库/搜索/隐藏、按使用频率自动/可手动自定义 Dock、Android 15 风格 Meao Settings(~55 按钮，仿华为完整设置去账号/去广告)、自绘最近任务(上滑不再露华为)、猫脸 Huawei 图库 + Meao Photos 一键成片、晕车模式、可配置飞行模式、AdGuard DNS 去广告、静态/轮播猫壁纸、底部正常 Android 三键栏；见 docs/19 |
 | 音量上键 eRecovery 白屏 | 📄 只读核查 | 分区哈希与官方 4.2.0.121 包逐字节一致，未被改动；按要求不实测、不 wipe；见 docs/18 |
 
 ## 目录
