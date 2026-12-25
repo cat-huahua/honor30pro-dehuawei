@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# 把 Meao 仿 iPhone 猫猫桌面安装到手机并设为默认主屏（原生运行，不需要 AVNC/Redroid，速度快）
+# 用法: MEAO_OUT=/tmp/meao-out scripts/meao/install-meao.sh
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ADB="${ADB:-adb -d}"
+OUT="${MEAO_OUT:-/tmp/meao-out}"
+APK="${MEAO_APK:-/tmp/meao.apk}"
+bash "$HERE/build.sh" "$APK"
+echo "[1/4] 安装 Meao APK"
+$ADB install -r "$APK"
+echo "[2/4] 推送猫猫壁纸/视频到 /sdcard/Meao"
+$ADB shell 'mkdir -p /sdcard/Meao/wallpapers /sdcard/Meao/videos'
+if [ -d "$OUT/wallpapers" ]; then $ADB push "$OUT/wallpapers/." /sdcard/Meao/wallpapers/ >/dev/null; fi
+if [ -d "$OUT/videos" ]; then $ADB push "$OUT/videos/." /sdcard/Meao/videos/ >/dev/null; fi
+$ADB shell 'pm grant com.meao.launcher android.permission.READ_EXTERNAL_STORAGE 2>/dev/null || true'
+echo "[3/4] 全屏（隐藏宿主状态栏/导航栏，Meao 自己画顶部状态栏和底部 Home 条）"
+$ADB shell 'settings put global policy_control immersive.full=*'
+echo "[4/4] 设为默认主屏并启动"
+$ADB shell 'cmd package set-home-activity --user 0 com.meao.launcher/.MainActivity 2>/dev/null || cmd package set-home-activity com.meao.launcher/.MainActivity 2>/dev/null || true'
+$ADB shell 'am force-stop com.gaurav.avnc 2>/dev/null || true'
+$ADB shell 'am start -a android.intent.action.MAIN -c android.intent.category.HOME' >/dev/null
+echo "Meao 已安装/启动"

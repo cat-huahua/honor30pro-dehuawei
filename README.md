@@ -54,6 +54,7 @@
 | 反病毒 + 防黑客加固 | ✅ | Hypatia、RethinkDNS、ClamAV；`scripts/harden.sh` 收紧 su/调试口/假 CA/OTA |
 | 邮件账号不掉登录 | ✅ | `scripts/mail-backup.sh` 整包备份华为邮件数据；OSS 模式保持 `com.huawei.email` 启用 |
 | 手机内 Redroid Android 15 容器（无 VM） | ✅ | 华为内核只当驱动；私有 namespace、memcg 1.5 GiB、900s 看门狗、kill switch、seccomp 禁 reboot；见 docs/17 |
+| Meao 仿 iPhone 猫猫桌面（原生，非 VNC） | ✅ | `scripts/meao/`：猫头按钮、猫脸图库、自动猫壁纸轮播/视频生成；见 docs/19 |
 | 音量上键 eRecovery 白屏 | 📄 只读核查 | 分区哈希与官方 4.2.0.121 包逐字节一致，未被改动；按要求不实测、不 wipe；见 docs/18 |
 
 ## 目录
@@ -78,6 +79,7 @@ docs/
   16-cat-theme-and-desktop.md 真 Nyan Cat 壁纸（YouTube 帧+用户猫照）、Lawnchair Pixel 桌面（无分类栏）、Winlator 画质/GPU 修复
   17-redroid-android15.md     手机内 Redroid Android 15 容器：原理、安全边界、部署与实测
   18-erecovery-and-cleanup.md eRecovery 分区只读比对、白屏分析、去华为不动 eRecovery 的边界
+  19-meao-iphone-cat.md        Meao 原生仿 iPhone 猫猫桌面、猫图标、自动猫壁纸/视频
 scripts/
   fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
   backup-apks.sh             备份全部第三方 APK + 清单
@@ -97,6 +99,7 @@ scripts/
   nyan-theme.py              用猫照片 + 像素 Nyan Cat 生成 .hwt 主题壁纸/预览
   linux/                     Kali / 选择器 / 桌面 / AI 安装脚本
   redroid/                   手机内 Android 15 容器：start/run/stop、backup/restore、namespace+seccomp helper、build.sh
+  meao/                      仿 iPhone 猫猫原生桌面：Java 源码、build/install、猫壁纸+视频生成器
 ```
 
 ## 速查

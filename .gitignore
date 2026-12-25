@@ -32,3 +32,7 @@ secrets*
 *serial*
 *imei*
 *account*
+
+# Meao 源码里的 Android XML 资源（不是设备转储）
+!scripts/meao/AndroidManifest.xml
+!scripts/meao/res/**/*.xml
