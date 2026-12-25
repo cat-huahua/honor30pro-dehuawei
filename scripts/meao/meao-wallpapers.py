@@ -117,10 +117,7 @@ def style_cathead(im):
     base.paste(photo, (cx, cy), mask)
     d = ImageDraw.Draw(base)
     d.rounded_rectangle([cx, cy, cx + mask.width, cy + mask.height], radius=48, outline=(255, 255, 255, 200), width=5)
-    try:
-        d.text((W // 2, cy + mask.height + 130), "Meao", fill=(70, 48, 46, 230), anchor="mm", font_size=92)
-    except Exception:
-        pass
+    # 不再画底部文字（会在主屏被应用图标/页码点挡住）
     return base.convert("RGB")
 
 def style_glass(im):
@@ -128,14 +125,8 @@ def style_glass(im):
     blurred = cover(im, W, H).filter(ImageFilter.GaussianBlur(52))
     blurred = ImageEnhance.Brightness(blurred).enhance(0.52)
     base = Image.blend(blurred, vertical_gradient(W, H, (10, 14, 16), (4, 6, 7)), 0.50).convert("RGBA")
-    d = ImageDraw.Draw(base)
-    try:
-        d.text((W // 2, int(H * 0.115)), "Meao", fill=(255, 255, 255, 235), anchor="mm", font_size=104)
-        d.text((W // 2, int(H * 0.185)), "CAT WALLPAPER", fill=(255, 255, 255, 130), anchor="mm", font_size=24)
-    except Exception:
-        pass
     cw, ch = int(W * 0.86), int(H * 0.56)
-    cx, cy = (W - cw) // 2, int(H * 0.30)
+    cx, cy = (W - cw) // 2, int(H * 0.24)
     base = _rounded_photo(base, im, cx, cy, cw, ch, 72, 160, (255, 255, 255, 95))
     return _vignette(base, 0.15, 0.22, 100, 140)
 

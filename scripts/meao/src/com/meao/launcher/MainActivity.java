@@ -30,7 +30,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(android.content.Intent intent) {
         super.onNewIntent(intent);
-        if (homeView != null) homeView.closeFolder();
+        if (homeView != null) {
+            if (intent != null && intent.getBooleanExtra("open_library", false)) {
+                homeView.openLibrary();
+                intent.removeExtra("open_library");
+            } else {
+                homeView.closeFolder();
+            }
+        }
     }
 
     private void applyImmersive() {

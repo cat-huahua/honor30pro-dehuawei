@@ -16,7 +16,7 @@
 | 防黑客加固 + 杀毒 | [scripts/harden.sh](scripts/harden.sh) · [docs/10](docs/10-security-antivirus.md) | ✅ |
 | Pixel/iPhone 化 + 真 Nyan Cat 壁纸 | [docs/16](docs/16-cat-theme-and-desktop.md) · [scripts/nyan-theme.py](scripts/nyan-theme.py) | ✅ 已应用 |
 | Winlator 画质/GPU 锁频修复 | [docs/16](docs/16-cat-theme-and-desktop.md) · [scripts/root-watch.sh](scripts/root-watch.sh) | ✅ 实测 |
-| Meao 仿 iPhone 猫猫桌面（原生） | [docs/19](docs/19-meao-iphone-cat.md) · [scripts/meao/](scripts/meao/) | ✅ 默认主屏：仿 Apple 主屏+文件夹(Hacker/Tools/Huawei/…)+资源库/搜索/隐藏；晕车模式；可配置飞行模式(允许蜂窝/WiFi/蓝牙)；系统级 AdGuard DNS 去广告；静态/轮播猫壁纸(无猫爪)；多应用商店；Meao Photos 一键成片；底部 Android 三键栏 |
+| Meao 仿 iPhone 猫猫桌面（原生） | [docs/19](docs/19-meao-iphone-cat.md) · [scripts/meao/](scripts/meao/) | ✅ 默认主屏：仿 Apple 主屏+文件夹(Hacker/Tools/Huawei/…)+资源库/搜索/隐藏；仿华为完整 Meao Settings(~45 按钮)；自绘最近任务(上滑/□ 不再露华为)；三键模式+Meao 沉浸；晕车模式；可配置飞行模式(允许蜂窝/WiFi/蓝牙)；系统级 AdGuard DNS 去广告；静态/轮播猫壁纸(无猫爪/无文字)；多应用商店；Meao Photos 一键成片；底部 Android 三键栏 |
 | 手机内 Redroid **Android 15** 容器（无 VM） | [docs/17](docs/17-redroid-android15.md) · [scripts/redroid/](scripts/redroid/) | ✅ 已启动到 Android 15 桌面/设置 |
 | eRecovery wipe 前备份 Redroid（否则会被格式化） | [docs/18](docs/18-erecovery-and-cleanup.md) · [backup](scripts/redroid/backup-redroid.sh) / [restore](scripts/redroid/restore-redroid.sh) | ✅ 脚本就绪 |
 | 电脑 KVM Android 15 AVD | [docs/15](docs/15-android15-vm.md) · [scripts/vm-android15.sh](scripts/vm-android15.sh) | ✅（用户裁定：太重，作为备选） |

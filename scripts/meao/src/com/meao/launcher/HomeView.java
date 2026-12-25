@@ -74,6 +74,7 @@ public class HomeView extends View {
 
     private float downX, downY, lastY;
     private boolean swiping = false;
+    private boolean swipeUp = false;
     private boolean draggingLib = false;
     private boolean searchDown = false;
     private boolean longPressFired = false;
@@ -666,6 +667,7 @@ public class HomeView extends View {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         W = w; H = h;
+        GestureExclusion.apply(this);
         float navH = NavBar.HEIGHT_DP * d;
         gridTop = 56 * d;
         dockH = 86 * d;
@@ -693,13 +695,24 @@ public class HomeView extends View {
     }
 
     @Override
-    protected void onAttachedToWindow() { super.onAttachedToWindow(); attached = true; handler.removeCallbacks(ticker); handler.post(ticker); }
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow(); attached = true;
+        handler.removeCallbacks(ticker); handler.post(ticker);
+        post(new Runnable() { @Override public void run() { GestureExclusion.apply(HomeView.this); } });
+    }
 
     @Override
     public void onWindowFocusChanged(boolean hasWindowFocus) {
         super.onWindowFocusChanged(hasWindowFocus);
         if (!hasWindowFocus && openFolder != null) { openFolder = null; folderScrollY = 0; }
-        if (hasWindowFocus) invalidate();
+        if (hasWindowFocus) {
+            SharedPreferences sp = getContext().getSharedPreferences(MeaoTheme.PREFS, Context.MODE_PRIVATE);
+            if (sp.getBoolean("open_library_pending", false)) {
+                sp.edit().putBoolean("open_library_pending", false).apply();
+                openLibrary();
+            }
+            invalidate();
+        }
     }
 
     @Override
@@ -975,6 +988,12 @@ public class HomeView extends View {
         return true;
     }
 
+    public void openLibrary() {
+        openFolder = null; folderScrollY = 0;
+        page = libraryPage;
+        invalidate();
+    }
+
     public void closeFolder() {
         if (openFolder != null || folderScrollY != 0) {
             openFolder = null; folderScrollY = 0;
@@ -1139,7 +1158,7 @@ public class HomeView extends View {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 downX = x; downY = y; lastY = y;
-                swiping = false; draggingLib = false; longPressFired = false;
+                swiping = false; swipeUp = false; draggingLib = false; longPressFired = false;
                 boolean library = (page == libraryPage);
                 searchDown = library && searchRect.contains(x, y);
                 pressedHit = (searchDown || y >= H - NavBar.HEIGHT_DP * d) ? null : findHit(x, y);
@@ -1160,6 +1179,8 @@ public class HomeView extends View {
                     }
                 } else if (Math.abs(mdx) > 22 * d && Math.abs(mdx) > Math.abs(mdy) * 1.2f) {
                     swiping = true;
+                } else if (page != libraryPage && Math.abs(mdy) > 45 * d && Math.abs(mdy) > Math.abs(mdx) * 1.2f) {
+                    swipeUp = true; // 主屏上滑：打开 Meao 自绘最近任务
                 }
                 lastY = y;
                 return true;
@@ -1170,6 +1191,9 @@ public class HomeView extends View {
                 if (swiping) {
                     if (ux < -W * 0.12f) changePage(1);
                     else if (ux > W * 0.12f) changePage(-1);
+                } else if (swipeUp && uy < -60 * d) {
+                    swipeUp = false;
+                    NavBar.openRecents(getContext());
                 } else if (Math.abs(ux) < 18 * d && Math.abs(uy) < 18 * d) {
                     if (page == libraryPage && searchDown && searchRect.contains(downX, downY)) { openSearch(); return true; }
                     if (NavBar.handleTap(getContext(), W, H, d, downX, downY, new NavBar.Callbacks() {

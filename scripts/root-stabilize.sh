@@ -22,8 +22,10 @@ echo "Meao uid = ${MU:-?}"
 [ -n "${MU:-}" ] && root_sh "magisk --sqlite \"INSERT OR REPLACE INTO policies(uid,policy,until,logging,notification) VALUES($MU,2,0,1,1)\""
 echo "-- su policies:"; root_sh 'magisk --sqlite "SELECT uid,policy FROM policies"'
 # Meao 悬浮窗（晕车模式）权限 + 系统级广告拦截（Private DNS）
-sh_ 'appops set com.meao.launcher SYSTEM_ALERT_WINDOW allow' >/dev/null 2>&1 || true
+sh_ 'appops set com.meao.launcher SYSTEM_ALERT_WINDOW allow; appops set com.meao.launcher GET_USAGE_STATS allow; appops set com.meao.launcher POST_NOTIFICATION allow' >/dev/null 2>&1 || true
 sh_ 'settings put global private_dns_mode hostname; settings put global private_dns_specifier dns.adguard-dns.com' >/dev/null 2>&1 || true
+# 系统三键导航 + 去掉全局强制沉浸：Meao 界面用自身沉浸隐藏宿主栏，避免手势上滑弹出华为最近任务/桌面
+sh_ 'settings put secure navigation_mode 0; settings put secure secure_gesture_navigation 0; settings put secure secure_gesture_navigation_normal 0; settings delete global policy_control' >/dev/null 2>&1 || true
 
 for p in com.termux com.termux.x11 com.offsec.nethunter com.termux.boot com.termux.api; do
   root_sh "cmd deviceidle whitelist +$p" >/dev/null 2>&1 && echo "[ok] doze whitelist +$p"

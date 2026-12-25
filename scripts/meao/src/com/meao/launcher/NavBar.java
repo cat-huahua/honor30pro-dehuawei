@@ -60,17 +60,11 @@ public class NavBar {
     }
 
     public static void openRecents(Context ctx) {
+        // 打开 Meao 自绘最近任务，避免调用华为 SystemUI 的 RecentsActivity（会露出华为桌面/状态栏/壁纸）
         try {
-            Object sb = ctx.getSystemService("statusbar");
-            if (sb != null) {
-                Method m = sb.getClass().getMethod("showRecentApps");
-                m.invoke(sb);
-                return;
-            }
-        } catch (Throwable ignored) { }
-        try {
-            Intent i = new Intent("com.android.systemui.action.SHOW_RECENTS");
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Intent i = new Intent(ctx, RecentsActivity.class);
+            if (!(ctx instanceof android.app.Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
             ctx.startActivity(i);
         } catch (Throwable ignored) { }
     }

@@ -127,6 +127,11 @@ public class WallpaperPickerActivity extends Activity {
         private final ArrayList<RectF> hits = new ArrayList<>();
         private float cell, gap;
 
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            super.onSizeChanged(w, h, ow, oh);
+            GestureExclusion.apply(this);
+        }
+
         PickerView(Context ctx) {
             super(ctx);
             d = getResources().getDisplayMetrics().density;
