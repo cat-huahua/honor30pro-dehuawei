@@ -80,6 +80,7 @@ docs/
   17-redroid-android15.md     手机内 Redroid Android 15 容器：原理、安全边界、部署与实测
   18-erecovery-and-cleanup.md eRecovery 分区只读比对、白屏分析、去华为不动 eRecovery 的边界
   19-meao-iphone-cat.md        Meao 原生 Android 15 浅色风桌面、文件夹分组、Android 15 风格完整设置、自绘最近任务、晕车模式、可配置飞行模式、去广告、静态/轮播猫壁纸
+  20-macos-usb.md              macOS USB 维护、Termux SSH、应用核查和 Google 兼容性记录
 scripts/
   fetch-upstream.sh          拉取 root 上游仓库（不随仓库分发）
   backup-apks.sh             备份全部第三方 APK + 清单
@@ -121,3 +122,5 @@ scripts/dehuawei.sh --apply tier1      # 可 --revert-uninstall tier1 还原
 # 4) 偏移自检
 scripts/verify-offsets.sh
 ```
+
+Mac 维护与验证记录见 [macOS USB 维护](docs/20-macos-usb.md)。

@@ -1,8 +1,10 @@
 package com.meao.launcher;
 
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -780,9 +782,32 @@ public class HomeView extends View {
         }
     }
 
+    // Split APK updates can emit several broadcasts for the same icon.
+    private final Runnable reloadApps = new Runnable() {
+        @Override public void run() {
+            if (!attached) return;
+            handler.removeCallbacks(longPressRunnable);
+            pressedHit = null;
+            loadApps();
+            invalidate();
+        }
+    };
+    private final BroadcastReceiver packageChanges = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            handler.removeCallbacks(reloadApps);
+            handler.postDelayed(reloadApps, 500);
+        }
+    };
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow(); attached = true;
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        filter.addDataScheme("package");
+        getContext().registerReceiver(packageChanges, filter);
         handler.removeCallbacks(ticker); handler.post(ticker);
         post(new Runnable() { @Override public void run() { GestureExclusion.apply(HomeView.this); } });
     }
@@ -812,7 +837,14 @@ public class HomeView extends View {
     }
 
     @Override
-    protected void onDetachedFromWindow() { attached = false; handler.removeCallbacks(ticker); handler.removeCallbacks(longPressRunnable); super.onDetachedFromWindow(); }
+    protected void onDetachedFromWindow() {
+        attached = false;
+        getContext().unregisterReceiver(packageChanges);
+        handler.removeCallbacks(reloadApps);
+        handler.removeCallbacks(ticker);
+        handler.removeCallbacks(longPressRunnable);
+        super.onDetachedFromWindow();
+    }
 
     private static int withAlpha(int color, int alpha) {
         return (color & 0x00FFFFFF) | ((alpha & 0xFF) << 24);

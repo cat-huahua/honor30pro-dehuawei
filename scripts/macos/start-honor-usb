@@ -1,0 +1,11 @@
+#!/data/data/com.termux/files/usr/bin/sh
+set -eu
+umask 077
+test "$(id -u)" != 0
+test -s "$HOME/.ssh/honor_usb_keys"
+exec "$PREFIX/bin/sshd" -f /dev/null -p 8022 \
+    -o ListenAddress=127.0.0.1 -o AuthenticationMethods=publickey \
+    -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no \
+    -o PermitRootLogin=no -o DisableForwarding=yes \
+    -o AuthorizedKeysFile=.ssh/honor_usb_keys -o PidFile="$HOME/.ssh/honor_usb.pid" \
+    -h "$PREFIX/etc/ssh/ssh_host_ed25519_key"
