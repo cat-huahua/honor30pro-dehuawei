@@ -13,8 +13,8 @@ echo "[2/4] 推送猫猫壁纸/视频到 /sdcard/Meao"
 $ADB shell 'mkdir -p /sdcard/Meao/wallpapers /sdcard/Meao/videos'
 if [ -d "$OUT/wallpapers" ]; then $ADB push "$OUT/wallpapers/." /sdcard/Meao/wallpapers/ >/dev/null; fi
 if [ -d "$OUT/videos" ]; then $ADB push "$OUT/videos/." /sdcard/Meao/videos/ >/dev/null; fi
-$ADB shell 'pm grant com.meao.launcher android.permission.READ_EXTERNAL_STORAGE 2>/dev/null || true'
-echo "[3/4] 全屏（隐藏宿主状态栏/导航栏，Meao 自己画顶部状态栏和底部 Home 条）"
+$ADB shell 'pm grant com.meao.launcher android.permission.READ_EXTERNAL_STORAGE 2>/dev/null || true; pm grant com.meao.launcher android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null || true'
+echo "[3/4] 全屏（隐藏宿主栏；Meao 自绘顶部 iOS 状态栏 + 底部正常 Android 三键导航栏）"
 $ADB shell 'settings put global policy_control immersive.full=*'
 echo "[4/4] 设为默认主屏并启动"
 $ADB shell 'cmd package set-home-activity --user 0 com.meao.launcher/.MainActivity 2>/dev/null || cmd package set-home-activity com.meao.launcher/.MainActivity 2>/dev/null || true'

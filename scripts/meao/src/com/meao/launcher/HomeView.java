@@ -162,9 +162,9 @@ public class HomeView extends View {
             String cls = ri.activityInfo.name;
             if (pkg == null || cls == null) continue;
             if (pkg.equals(getContext().getPackageName())) continue;
-            // 不显示 Lawnchair / AVNC 等旧方案入口，保持 Meao 主屏干净
-            if (pkg.equals("app.lawnchair") || pkg.equals("com.gaurav.avnc")
-                    || pkg.equals("com.huawei.android.launcher")) continue;
+            // 不显示华为自带应用/Lawnchair/AVNC：用 Meao Photos + Fossify 等开源应用替代
+            if (pkg.startsWith("com.huawei.") || pkg.startsWith("com.honor.")
+                    || pkg.equals("app.lawnchair") || pkg.equals("com.gaurav.avnc")) continue;
             String key = pkg + "/" + cls;
             if (seen.containsKey(key)) continue;
             seen.put(key, true);
@@ -199,6 +199,14 @@ public class HomeView extends View {
         page = Math.min(page, pageCount - 1);
     }
 
+    private AppItem findByPackage(String pkg, ArrayList<AppItem> used) {
+        for (AppItem a : apps) {
+            if (used.contains(a)) continue;
+            if (pkg.equals(a.pkg)) return a;
+        }
+        return null;
+    }
+
     private AppItem findApp(String[] pkgKeys, String[] labelKeys, boolean wantGallery, ArrayList<AppItem> used) {
         for (AppItem a : apps) {
             if (used.contains(a)) continue;
@@ -215,13 +223,13 @@ public class HomeView extends View {
 
     private AppItem syntheticGallery() {
         AppItem it = new AppItem();
-        it.label = "Gallery";
-        it.pkg = "com.meao.gallery";
-        it.cls = "com.meao.gallery.Main";
+        it.label = "Photos";
+        it.pkg = "com.meao.launcher";
+        it.cls = "com.meao.launcher.GalleryActivity";
         it.isGallery = true;
         it.icon = makeCatFaceIcon(ICON_PX);
-        Intent i = new Intent(Intent.ACTION_VIEW);
-        i.setDataAndType(Uri.parse("content://media/external/images/media"), "image/*");
+        Intent i = new Intent();
+        i.setComponent(new ComponentName(getContext().getPackageName(), "com.meao.launcher.GalleryActivity"));
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         it.intent = i;
         return it;
@@ -230,15 +238,17 @@ public class HomeView extends View {
     private void pickDock(PackageManager pm) {
         ArrayList<AppItem> used = new ArrayList<>();
         String[] empty = new String[0];
-        AppItem phone = findApp(new String[]{"dialer", "contacts", "phone", "telecom"}, new String[]{"电话", "拨号", "联系人", "phone", "dialer"}, false, used);
+        AppItem phone = findByPackage("org.fossify.phone", used);
+        if (phone == null) phone = findApp(new String[]{"dialer", "contacts", "phone", "telecom"}, new String[]{"电话", "拨号", "联系人", "phone", "dialer"}, false, used);
         if (phone != null) { dockApps.add(phone); used.add(phone); }
-        AppItem msg = findApp(new String[]{"mms", "messaging", "sms"}, new String[]{"信息", "短信", "messages", "messaging"}, false, used);
+        AppItem msg = findByPackage("org.fossify.messages", used);
+        if (msg == null) msg = findApp(new String[]{"mms", "messaging", "sms"}, new String[]{"信息", "短信", "messages", "messaging"}, false, used);
         if (msg != null) { dockApps.add(msg); used.add(msg); }
-        AppItem browser = findApp(new String[]{"browser", "chrome", "quark", "firefox"}, new String[]{"浏览器", "browser"}, false, used);
+        AppItem browser = findByPackage("org.mozilla.fennec_fdroid", used);
+        if (browser == null) browser = findApp(new String[]{"fennec", "firefox", "browser", "chrome", "quark"}, new String[]{"浏览器", "browser", "fennec"}, false, used);
         if (browser != null) { dockApps.add(browser); used.add(browser); }
-        AppItem gallery = findApp(empty, empty, true, used);
-        if (gallery == null) gallery = syntheticGallery(); else used.add(gallery);
-        dockApps.add(gallery);
+        // 图库按钮固定是 Meao Photos（粉色猫脸，内置自动成片）
+        dockApps.add(syntheticGallery());
         for (AppItem a : apps) {
             if (dockApps.size() >= 4) break;
             if (!used.contains(a)) { dockApps.add(a); used.add(a); }
@@ -430,9 +440,10 @@ public class HomeView extends View {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         W = w; H = h;
+        float navH = NavBar.HEIGHT_DP * d;
         gridTop = 56 * d;
         dockH = 86 * d;
-        dockBottom = H - 26 * d;
+        dockBottom = H - navH - 14 * d;
         dockTop = dockBottom - dockH;
         dockRect.set(18 * d, dockTop, W - 18 * d, dockBottom);
         dotsY = dockTop - 17 * d;
@@ -499,7 +510,7 @@ public class HomeView extends View {
         drawGrid(canvas);
         drawPageDots(canvas);
         drawDock(canvas);
-        drawHomeIndicator(canvas);
+        NavBar.draw(canvas, W, H, d);
     }
 
     private void drawTextShadowed(Canvas c, String s, float x, float y, Paint p, int align) {
@@ -669,6 +680,9 @@ public class HomeView extends View {
                     if (ux < -W * 0.12f) changePage(1);
                     else if (ux > W * 0.12f) changePage(-1);
                 } else if (Math.abs(ux) < 18 * d && Math.abs(uy) < 18 * d) {
+                    if (NavBar.handleTap(getContext(), W, H, d, downX, downY, new NavBar.Callbacks() {
+                        @Override public void onBack() { /* 主屏返回键：无事发生 */ }
+                    })) return true;
                     for (Hit h : hits) {
                         if (h.rect.contains(downX, downY)) {
                             launch(h.item);
