@@ -683,7 +683,7 @@ public class HomeView extends View {
         libTop = 98 * d;
         libBottom = dotsY - 8 * d;
         searchRect.set(18 * d, 44 * d, W - 18 * d, 86 * d);
-        fallbackShader = new LinearGradient(0, 0, W * 0.35f, H, new int[]{0xFF10231A, 0xFF040806, 0xFF0A1F14}, null, Shader.TileMode.CLAMP);
+        buildFallbackShader();
         if (wpCur != null) {
             wpCur.recycle(); wpCur = null;
             if (wpPrev != null) { wpPrev.recycle(); wpPrev = null; }
@@ -691,6 +691,17 @@ public class HomeView extends View {
             loadWallpaperAsync(wpIndex);
         } else if (!wpPaths.isEmpty() && !wpLoading) {
             loadWallpaperAsync(wpIndex);
+        }
+    }
+
+    private void buildFallbackShader() {
+        if (W <= 0 || H <= 0) return;
+        if (MeaoTheme.isWhite(getContext())) {
+            fallbackShader = new LinearGradient(0, 0, W * 0.35f, H,
+                    new int[]{0xFFF8FBF9, 0xFFE9F1EC, 0xFFF4F8F5}, null, Shader.TileMode.CLAMP);
+        } else {
+            fallbackShader = new LinearGradient(0, 0, W * 0.35f, H,
+                    new int[]{0xFF10231A, 0xFF040806, 0xFF0A1F14}, null, Shader.TileMode.CLAMP);
         }
     }
 
@@ -711,6 +722,7 @@ public class HomeView extends View {
                 sp.edit().putBoolean("open_library_pending", false).apply();
                 openLibrary();
             }
+            buildFallbackShader();
             invalidate();
         }
     }

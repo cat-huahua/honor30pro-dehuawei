@@ -45,16 +45,21 @@ Redroid（Android 15）+ AVNC 在手机上是通过 VNC 画面串流：
   - 华为/荣耀只收录白名单里的实用系统应用，其余预装包不进入列表。
 - **应用商店**：Aurora Store（Google Play 客户端，F-Droid 版 v4.8.6 安装包已装）、APKPure、F-Droid、Droid-ify、HiGoPlay、NetHunter Store 等，
   常用商店直接固定在主屏（系统本身无 GMS，所以用 Aurora 登录 Google 账号后下载 Play 应用）。
-- **Meao Settings（仿华为完整设置，可上下滚动，约 45 个按钮/开关 + 绿黑客/白主题）**：
-  - 顶部 **显示与无障碍**：晕车模式、主题、自动轮播壁纸、选择固定壁纸、显示和亮度、自动亮度开关、自动旋转开关；
-  - **网络与飞行**：飞行模式+分项（允许蜂窝/Wi-Fi/蓝牙）、WLAN 直接开关、WLAN 设置、蓝牙直接开关、蓝牙设置、
-    移动网络、更多连接、NFC、VPN、打印、流量管理、系统广告拦截；
-  - **声音与通知**：免打扰、声音和振动、通知管理、通知使用权；
-  - **应用**：应用资源库（全部应用）、搜索应用、应用管理、默认应用、特殊访问权限、使用情况访问权限、华为图库；
-  - **电池与存储**：电池/省电模式、存储；
-  - **隐私与安全**：位置信息、安全、隐私、备份和恢复；
-  - **系统与无障碍**：Android 系统设置（原厂完整设置首页）、语言、输入法、日期和时间、无障碍、开发者选项、关于手机；
-  - 其中 WLAN/蓝牙/自动亮度/自动旋转为直接开关（root `svc` / `settings put system`），其余按钮用标准 Intent 打开对应的华为系统设置页（实测 WLAN 设置、资源库跳转正常）。
+- **Meao Settings（Android 15 浅色 Material You 风格，可上下滚动，约 55 个按钮/开关；用华为原厂页面，去掉华为账号/无用项）**：
+  - **快捷 Quick**：华为设置（原厂完整设置主页面）、应用资源库（全部应用）、搜索应用；
+  - **显示与主题**：晕车模式、主题、深色模式开关（`cmd uimode night yes/no`）、自动轮播壁纸、选择固定壁纸、显示和亮度、自动亮度开关、自动旋转开关；
+  - **网络与连接**：飞行模式+分项（允许蜂窝/Wi-Fi/蓝牙）、WLAN 直接开关、WLAN 设置、WLAN 高级设置、
+    蓝牙直接开关、蓝牙设置、移动网络、个人热点、NFC、VPN、打印、流量使用情况、系统广告拦截；
+  - **声音与通知**：免打扰、声音和振动、通知管理；
+  - **应用**：应用管理、默认应用、特殊访问权限、使用情况访问权限、应用内存、华为图库；
+  - **电池与存储**：电池/省电模式、电池优化、耗电排行、手机管家、存储、清理加速；
+  - **隐私与安全**：位置信息、安全、生物识别和密码、锁屏设置、更多安全设置、隐私、设备管理、受信任的凭据、支付保护中心、病毒查杀、备份和恢复；
+  - **系统与无障碍**：语言和地区、输入法、日期和时间、无障碍、开发者选项、关于手机；
+  - 直接开关：WLAN/蓝牙（root `svc`）、自动亮度/自动旋转（root `settings put system`）、深色模式（root `cmd uimode night`）；
+    其余用标准 Action 或实测可用的华为组件打开原厂页面（如手机管家 `com.huawei.systemmanager/.mainscreen.MainScreenActivity`、
+    病毒查杀 `...AntiVirusActivity`、清理加速 `...SpaceCleanActivity`、应用内存、锁屏设置、设备管理、受信任凭据、支付保护、WLAN 高级设置等）；
+  - **已去掉不实用/华为账号相关**：华为账号/账号中心/云空间/会员/我的华为、超级终端、健康使用手机、隐私空间、应用分身、
+    系统更新(OTA 已禁用)、恢复系统应用、用户与账户、查找设备、手机克隆/华为分享等均不放入列表；华为相关账号/云包本身也已禁用。
   - 原有 Meao 专属开关：
   - **晕车模式 Vehicle Motion Cues**（仿 Apple）：前台服务 + 透明悬浮层，在屏幕左右边缘各画 7 个白色圆点，
     随线性加速度/晃动反向漂移（无传感器时柔和周期运动），缓解坐车看屏幕晕车；需要 `SYSTEM_ALERT_WINDOW`
@@ -74,7 +79,11 @@ Redroid（Android 15）+ AVNC 在手机上是通过 VNC 画面串流：
   - **免打扰 Do Not Disturb**：直接开关（已通过 `settings put secure enabled_notification_policy_access_packages com.meao.launcher` 授权）；
   - **壁纸**：`自动轮播壁纸` 开关 + `选择固定壁纸`（WallpaperPickerActivity：自动轮播 tile + 12 张壁纸缩略图网格，
     选固定后写 `wallpaper_auto=false` + `wallpaper_selected=<文件名>`，HomeView 每秒检查 prefs 热刷新；默认自动轮播）；
-  - **主题 Theme**：**绿色黑客主题（黑 + 荧光绿，默认）** 与 **白色主题（Apple 风白底绿点缀）** 一键切换；
+  - **主题 Theme**：默认 **浅色 Android 15（Pixel Material You：柔和薄荷白底 + 白卡片 + Pixel 绿 `#006C4C` + 彩色圆图标）**，
+    可一键切绿色黑客主题（黑 + 荧光绿）；系统侧也 `cmd uimode night no` 使用浅色模式（`install-meao.sh`/`root-stabilize.sh` 写入）；
+    主屏无壁纸时的 fallback 渐变和 Dock/三键栏配色同步改成浅色 Material You；
+  - 整个 Settings 已重写为 **Android 15 / Pixel Material You 浅色风格**：大标题、白色 24dp 圆角卡片、左侧彩色圆形图标
+    （WLAN/蓝牙/飞行/显示/主题/壁纸/声音/通知/应用/电池/存储/安全/位置/系统等按类别配色 + Canvas 矢量小图标）、M3 开关；
   - **华为图库**、**Android 系统设置**入口。
 - **去掉华为云空间购买提示 + 停用预装垃圾（可逆）**：`scripts/meao/debloat-adblock.sh` 统一执行
   `pm disable-user --user 0`：华为云/备份/会员（hicloud、assetsync、assetsyncservice、hwid、hms.dupdateengine、localBackup、
