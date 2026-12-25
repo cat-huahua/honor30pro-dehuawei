@@ -53,48 +53,54 @@ def style_full(im):
         d.line([(0, y), (W, y)], fill=(0, 0, 0, min(175, a)))
     return Image.alpha_composite(out.convert("RGBA"), shade).convert("RGB")
 
-def style_card(im):
-    blurred = cover(im, W, H).filter(ImageFilter.GaussianBlur(46))
-    blurred = ImageEnhance.Brightness(blurred).enhance(0.55)
-    base = Image.blend(blurred, vertical_gradient(W, H, (32, 24, 54), (12, 10, 24)), 0.35).convert("RGBA")
-    # 中间猫猫圆角卡片
-    cw, ch = int(W * 0.80), int(H * 0.54)
+def _rounded_photo(base, im, cx, cy, cw, ch, radius, shadow_alpha=150, border=(255, 255, 255, 110)):
     photo = cover(im, cw, ch)
     mask = Image.new("L", (cw, ch), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=64, fill=255)
-    cx, cy = (W - cw) // 2, int(H * 0.20)
-    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([cx + 6, cy + 18, cx + cw + 6, cy + ch + 18], radius=64, fill=(0, 0, 0, 150))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(28))
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, cw - 1, ch - 1], radius=radius, fill=255)
+    shadow = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([cx + 6, cy + 20, cx + cw + 6, cy + ch + 20], radius=radius, fill=(0, 0, 0, shadow_alpha))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(30))
     base = Image.alpha_composite(base, shadow)
     base.paste(photo, (cx, cy), mask)
     d = ImageDraw.Draw(base)
-    d.rounded_rectangle([cx, cy, cx + cw, cy + ch], radius=64, outline=(255, 255, 255, 110), width=4)
-    # 卡片下方小爪印
-    paw = (255, 235, 215, 200)
-    px, py = W // 2, cy + ch + 150
-    d.ellipse([px - 36, py - 18, px + 36, py + 30], fill=paw)
-    for ox, oy in [(-48, -48), (-16, -70), (18, -70), (50, -48)]:
-        d.ellipse([px + ox - 16, py + oy - 16, px + ox + 16, py + oy + 16], fill=paw)
-    return base.convert("RGB")
+    d.rounded_rectangle([cx, cy, cx + cw, cy + ch], radius=radius, outline=border, width=4)
+    return base
+
+def _vignette(base, top_h=0.22, bottom_h=0.30, top_a=150, bottom_a=180):
+    shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(shade)
+    for y in range(0, int(H * top_h)):
+        a = int(top_a * (1 - y / (H * top_h)))
+        d.line([(0, y), (W, y)], fill=(0, 0, 0, a))
+    for y in range(int(H * (1 - bottom_h)), H):
+        a = int(bottom_a * ((y - H * (1 - bottom_h)) / (H * bottom_h)))
+        d.line([(0, y), (W, y)], fill=(0, 0, 0, min(bottom_a, a)))
+    return Image.alpha_composite(base.convert("RGBA"), shade).convert("RGB")
+
+def style_card(im):
+    """毛玻璃背景 + 居中圆角照片卡片（干净版，无爪印）"""
+    blurred = cover(im, W, H).filter(ImageFilter.GaussianBlur(48))
+    blurred = ImageEnhance.Brightness(blurred).enhance(0.50)
+    base = Image.blend(blurred, vertical_gradient(W, H, (20, 24, 28), (7, 9, 11)), 0.45).convert("RGBA")
+    cw, ch = int(W * 0.80), int(H * 0.54)
+    cx, cy = (W - cw) // 2, int(H * 0.17)
+    base = _rounded_photo(base, im, cx, cy, cw, ch, 66)
+    d = ImageDraw.Draw(base)
+    # 卡片下方一条简洁细线（不放猫爪/文字，避免和 Dock/页码点重叠）
+    d.rounded_rectangle([W // 2 - 42, cy + ch + 86, W // 2 + 42, cy + ch + 92], radius=3, fill=(255, 255, 255, 150))
+    return _vignette(base, 0.12, 0.22, 90, 150)
 
 def style_cathead(im):
-    bg = vertical_gradient(W, H, (255, 214, 196), (192, 214, 255))
-    # 细网格/云朵点缀
-    d = ImageDraw.Draw(bg)
-    for y in range(0, H, 6):
-        d.line([(0, y), (W, y)], fill=(255, 255, 255,), width=1)
-    base = bg.convert("RGBA")
-    # 猫头轮廓蒙版
+    """柔和渐变背景 + 猫头轮廓照片（无爪印）"""
+    bg = vertical_gradient(W, H, (255, 222, 206), (196, 216, 255)).convert("RGBA")
+    # 柔光圆点装饰
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([-160, 120, 420, 700], fill=(255, 255, 255, 46))
+    gd.ellipse([W - 360, H - 720, W + 180, H - 180], fill=(255, 255, 255, 40))
+    glow = glow.filter(ImageFilter.GaussianBlur(90))
+    base = Image.alpha_composite(bg, glow)
     mw, mh = int(W * 0.84), int(H * 0.55)
-    mask = Image.new("L", (mw, mh), 0)
-    md = ImageDraw.Draw(mask)
-    s = mw / 192.0
-    md.rounded_rectangle([22 * s, 44 * s, 170 * s, 178 * s], radius=36 * s, fill=255)
-    md.polygon([(24 * s, 66 * s), (40 * s, 10 * s), (88 * s, 44 * s)], fill=255)
-    md.polygon([(168 * s, 66 * s), (152 * s, 10 * s), (104 * s, 44 * s)], fill=255)
-    mh_fit = int(mh)
-    # 让猫头蒙版高度对得上；取 min 缩放
     sc = min(mw / 192.0, mh / 192.0) * 0.94
     mask = Image.new("L", (int(192 * sc), int(192 * sc)), 0)
     md = ImageDraw.Draw(mask)
@@ -105,20 +111,45 @@ def style_cathead(im):
     cx = (W - mask.width) // 2
     cy = int((H - mask.height) * 0.42)
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([cx + 8, cy + 20, cx + mask.width + 8, cy + mask.height + 20], radius=48, fill=(0, 0, 0, 110))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(26))
+    ImageDraw.Draw(shadow).rounded_rectangle([cx + 8, cy + 22, cx + mask.width + 8, cy + mask.height + 22], radius=48, fill=(0, 0, 0, 90))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(28))
     base = Image.alpha_composite(base, shadow)
     base.paste(photo, (cx, cy), mask)
     d = ImageDraw.Draw(base)
-    d.rounded_rectangle([cx, cy, cx + mask.width, cy + mask.height], radius=48, outline=(255, 255, 255, 180), width=5)
-    # 下方猫爪文字
+    d.rounded_rectangle([cx, cy, cx + mask.width, cy + mask.height], radius=48, outline=(255, 255, 255, 200), width=5)
     try:
-        d.text((W // 2, cy + mask.height + 130), "Meao", fill=(70, 48, 46, 230), anchor="mm", font_size=90)
+        d.text((W // 2, cy + mask.height + 130), "Meao", fill=(70, 48, 46, 230), anchor="mm", font_size=92)
     except Exception:
         pass
     return base.convert("RGB")
 
-STYLES = [("card", style_card), ("cathead", style_cathead), ("full", style_full)]
+def style_glass(im):
+    """上方大字 + 下方毛玻璃大卡片（iOS 锁屏/小组件感）"""
+    blurred = cover(im, W, H).filter(ImageFilter.GaussianBlur(52))
+    blurred = ImageEnhance.Brightness(blurred).enhance(0.52)
+    base = Image.blend(blurred, vertical_gradient(W, H, (10, 14, 16), (4, 6, 7)), 0.50).convert("RGBA")
+    d = ImageDraw.Draw(base)
+    try:
+        d.text((W // 2, int(H * 0.115)), "Meao", fill=(255, 255, 255, 235), anchor="mm", font_size=104)
+        d.text((W // 2, int(H * 0.185)), "CAT WALLPAPER", fill=(255, 255, 255, 130), anchor="mm", font_size=24)
+    except Exception:
+        pass
+    cw, ch = int(W * 0.86), int(H * 0.56)
+    cx, cy = (W - cw) // 2, int(H * 0.30)
+    base = _rounded_photo(base, im, cx, cy, cw, ch, 72, 160, (255, 255, 255, 95))
+    return _vignette(base, 0.15, 0.22, 100, 140)
+
+def style_full(im):
+    """全屏铺满猫照 + 暗角渐变，最简洁"""
+    bg = cover(im, W, H)
+    bg = ImageEnhance.Color(bg).enhance(0.94)
+    bg = ImageEnhance.Brightness(bg).enhance(0.90)
+    grad = vertical_gradient(W, H, (10, 12, 18), (6, 7, 10))
+    out = Image.blend(bg, grad, 0.18)
+    return _vignette(out, 0.22, 0.32, 150, 180)
+
+STYLES = [("card", style_card), ("glass", style_glass), ("cathead", style_cathead), ("full", style_full)]
+
 
 def make_video(files, out_path):
     if not files:
@@ -183,9 +214,8 @@ def main():
             made.append(dest)
             print("wallpaper:", dest)
     if args.video and made:
-        # 用前 3 张（最好每个样式各一张/多猫照时混排）
-        step = max(1, len(made) // 3)
-        picks = made[::step][:3]
+        # 从生成的壁纸里均匀挑 4 张合成循环视频
+        picks = [made[i] for i in sorted({int(round(k * (len(made) - 1) / 3.0)) for k in range(4)})]
         vout = vdir / "meao_cat_loop.mp4"
         ok = make_video([str(p) for p in picks], str(vout))
         print("video:", vout if ok else "FAILED")

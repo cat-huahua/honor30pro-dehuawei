@@ -17,7 +17,13 @@ echo "Termux uid = ${TU:-?}"
 
 root_sh "magisk --sqlite \"INSERT OR REPLACE INTO policies(uid,policy,until,logging,notification) VALUES(2000,2,0,1,1)\""
 [ -n "${TU:-}" ] && root_sh "magisk --sqlite \"INSERT OR REPLACE INTO policies(uid,policy,until,logging,notification) VALUES($TU,2,0,1,1)\""
+MU="$(root_sh 'stat -c %u /data/data/com.meao.launcher')"
+echo "Meao uid = ${MU:-?}"
+[ -n "${MU:-}" ] && root_sh "magisk --sqlite \"INSERT OR REPLACE INTO policies(uid,policy,until,logging,notification) VALUES($MU,2,0,1,1)\""
 echo "-- su policies:"; root_sh 'magisk --sqlite "SELECT uid,policy FROM policies"'
+# Meao 悬浮窗（晕车模式）权限 + 系统级广告拦截（Private DNS）
+sh_ 'appops set com.meao.launcher SYSTEM_ALERT_WINDOW allow' >/dev/null 2>&1 || true
+sh_ 'settings put global private_dns_mode hostname; settings put global private_dns_specifier dns.adguard-dns.com' >/dev/null 2>&1 || true
 
 for p in com.termux com.termux.x11 com.offsec.nethunter com.termux.boot com.termux.api; do
   root_sh "cmd deviceidle whitelist +$p" >/dev/null 2>&1 && echo "[ok] doze whitelist +$p"

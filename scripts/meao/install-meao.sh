@@ -10,12 +10,14 @@ bash "$HERE/build.sh" "$APK"
 echo "[1/4] 安装 Meao APK"
 $ADB install -r "$APK"
 echo "[2/4] 推送猫猫壁纸/视频到 /sdcard/Meao"
-$ADB shell 'mkdir -p /sdcard/Meao/wallpapers /sdcard/Meao/videos'
+$ADB shell 'mkdir -p /sdcard/Meao/wallpapers /sdcard/Meao/videos; rm -f /sdcard/Meao/wallpapers/meao_*.jpg /sdcard/Meao/videos/meao_*.mp4'
 if [ -d "$OUT/wallpapers" ]; then $ADB push "$OUT/wallpapers/." /sdcard/Meao/wallpapers/ >/dev/null; fi
 if [ -d "$OUT/videos" ]; then $ADB push "$OUT/videos/." /sdcard/Meao/videos/ >/dev/null; fi
-$ADB shell 'pm grant com.meao.launcher android.permission.READ_EXTERNAL_STORAGE 2>/dev/null || true; pm grant com.meao.launcher android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null || true'
+$ADB shell 'pm grant com.meao.launcher android.permission.READ_EXTERNAL_STORAGE 2>/dev/null || true; pm grant com.meao.launcher android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null || true; pm grant com.meao.launcher android.permission.POST_NOTIFICATIONS 2>/dev/null || true; appops set com.meao.launcher SYSTEM_ALERT_WINDOW allow 2>/dev/null || true; appops set com.meao.launcher POST_NOTIFICATION allow 2>/dev/null || true'
 echo "[3/4] 全屏（隐藏宿主栏；Meao 自绘顶部 iOS 状态栏 + 底部正常 Android 三键导航栏）"
 $ADB shell 'settings put global policy_control immersive.full=*'
+echo "[3.5/4] 系统级去广告 + 停用华为预装垃圾（可逆）"
+bash "$HERE/debloat-adblock.sh" || true
 echo "[4/4] 设为默认主屏并启动"
 $ADB shell 'cmd package set-home-activity --user 0 com.meao.launcher/.MainActivity 2>/dev/null || cmd package set-home-activity com.meao.launcher/.MainActivity 2>/dev/null || true'
 $ADB shell 'am force-stop com.gaurav.avnc 2>/dev/null || true'

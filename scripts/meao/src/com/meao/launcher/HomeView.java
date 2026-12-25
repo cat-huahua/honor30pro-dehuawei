@@ -57,9 +57,16 @@ public class HomeView extends View {
 
     private final ArrayList<AppItem> apps = new ArrayList<>();
     private final ArrayList<AppItem> gridApps = new ArrayList<>();
+    private final ArrayList<Object> homeEntries = new ArrayList<>();
+    private final ArrayList<Folder> homeFolders = new ArrayList<>();
     private final ArrayList<AppItem> dockApps = new ArrayList<>();
     private final ArrayList<LibGroup> libGroups = new ArrayList<>();
     private final ArrayList<Hit> hits = new ArrayList<>();
+    private Folder openFolder = null;
+    private float folderScrollY = 0, folderMaxScroll = 0;
+    private float folderLastY = 0;
+    private final RectF folderCard = new RectF();
+    private final RectF folderBackRect = new RectF();
     private int page = 0;
     private int homePages = 1;
     private int pageCount = 2;
@@ -81,6 +88,10 @@ public class HomeView extends View {
     private long nextWpAt = 0;
     private boolean wpLoading = false;
     private int wpIndex = 0;
+    private boolean wpAuto = true;
+    private String wpSel = "";
+    private String wpSig = "";
+    private boolean wpFadeStatic = false;
 
     private int lastMinute = -1;
     private boolean attached = false;
@@ -98,6 +109,13 @@ public class HomeView extends View {
     static class Hit {
         RectF rect;
         AppItem item;
+        Folder folder;
+    }
+
+    static class Folder {
+        String title;
+        String cat;
+        ArrayList<AppItem> items = new ArrayList<>();
     }
 
     static class LibGroup {
@@ -123,14 +141,15 @@ public class HomeView extends View {
             if (fading) {
                 float t = (now - wpFadeStart) / (float) FADE_MS;
                 if (t >= 1f) {
-                    wpAlpha = 1f; wpPrev = null; nextWpAt = now + WALLPAPER_INTERVAL_MS;
+                    wpAlpha = 1f; wpPrev = null; nextWpAt = wpAuto ? now + WALLPAPER_INTERVAL_MS : Long.MAX_VALUE / 2;
                 } else wpAlpha = t;
                 invalidate = true;
-            } else if (now >= nextWpAt && wpPaths.size() > 1 && !wpLoading) {
+            } else if (wpAuto && now >= nextWpAt && wpPaths.size() > 1 && !wpLoading) {
                 wpIndex = (wpIndex + 1) % wpPaths.size();
                 loadWallpaperAsync(wpIndex);
                 invalidate = true;
             }
+            syncWallpaperPrefs();
             Date nowDate = new Date();
             int minute = nowDate.getHours() * 60 + nowDate.getMinutes();
             if (minute != lastMinute) { lastMinute = minute; invalidate = true; }
@@ -157,36 +176,94 @@ public class HomeView extends View {
         return getContext().getSharedPreferences(SECRET_PREFS, Context.MODE_PRIVATE);
     }
 
+    public static final String CAT_HUAWEI = "华为 Huawei";
+    public static final String CAT_HACKER = "黑客 Hacker";
+    public static final String CAT_TOOLS = "工具 Tools";
+    public static final String CAT_SOCIAL = "通讯与社交 Social";
+    public static final String CAT_MEDIA = "媒体 Media";
+    public static final String CAT_STUDY = "学习办公 Study & Work";
+    public static final String CAT_GAMES = "游戏 Games";
+    public static final String CAT_OTHERS = "其他 Others";
+    public static final String[] LIB_CATS = {CAT_HACKER, CAT_TOOLS, CAT_HUAWEI, CAT_SOCIAL, CAT_MEDIA, CAT_STUDY, CAT_GAMES, CAT_OTHERS};
+
+    private static final String[] HUAWEI_ALLOW = {
+            "com.huawei.camera", "com.huawei.ohos.camera",
+            "com.huawei.photos", "com.huawei.ohos.photos",
+            "com.huawei.calculator", "com.huawei.calendar", "com.huawei.compass",
+            "com.huawei.contacts", "com.huawei.deskclock", "com.huawei.email",
+            "com.huawei.filemanager", "com.huawei.notepad",
+            "com.huawei.soundrecorder", "com.huawei.ohos.soundrecorder",
+            "com.huawei.android.totemweather", "com.huawei.HwMultiScreenShot",
+            "com.huawei.maps.app", "com.huawei.screenrecorder"
+    };
+
+    public static boolean isUsefulHuaweiApp(String pkg) {
+        String p = pkg == null ? "" : pkg.toLowerCase(Locale.US);
+        for (String a : HUAWEI_ALLOW) if (a.equalsIgnoreCase(p)) return true;
+        return false;
+    }
+
     public static String categoryOf(String pkg, String label) {
         String p = pkg == null ? "" : pkg.toLowerCase(Locale.US);
         String l = label == null ? "" : label.toLowerCase(Locale.US);
-        if (l.matches(".*(电话|拨号|联系人|信息|短信|邮件|qq|微信|telegram|whatsapp|signal|mail|messages|contacts|phone|sms).*")
-                || p.matches(".*(fossify\\.phone|fossify\\.messages|fossify\\.contacts|mms|messaging|dialer|contacts|tencent\\.mm|wechat|telegram|whatsapp|signal|mail).*"))
-            return "通讯 Communication";
-        if (l.matches(".*(相机|相册|图库|照片|扫描|camera|photo|gallery|scanner).*") || p.matches(".*(camera|gallery|photos|scanner).*"))
-            return "相机与照片 Camera & Photos";
-        if (l.matches(".*(音乐|视频|阅读|听书|播放|music|video|read|book|audio|podcast|player|fm).*") || p.matches(".*(music|player|video|youku|iqiyi|bili|kugou|netease\\.music|podcast|audio).*"))
-            return "媒体与阅读 Media & Reading";
-        if (l.matches(".*(学习|学校|课程|笔记|日历|时钟|文件|计算器|词典|arduino|office|wps|pdf|notes?|calendar|clock|file|manager|dictionary|school|class|quiz|kahoot|foxit|calculator).*")
-                || p.matches(".*(arduino|office|wps|pdf|notes?|calendar|clock|file|manager|dictionary|quiz|kahoot|foxit|calculator).*"))
-            return "学习与办公 Study & Work";
-        if (l.matches(".*(浏览器|设置|网络|连接|工具|搜索|浏览器|browser|settings|vpn|termux|fdroid|nethunter|connect|split|share|deepseek|ai).*")
-                || p.matches(".*(browser|fennec|firefox|edge|chrome|quark|vpn|termux|fdroid|nethunter|settings|connect|split|share|deepseek).*"))
-            return "网络与工具 Network & Tools";
-        return "其他 / 不常用 Others";
+        // 华为 / 荣耀：只保留白名单里的实用系统应用
+        if (p.startsWith("com.huawei.") || p.startsWith("com.honor.") || p.startsWith("com.hihonor."))
+            return CAT_HUAWEI;
+        // 游戏
+        if (l.matches(".*(游戏|植物大战僵尸|钢琴块|贪吃蛇|消消乐|斗地主|麻将|数独|我的世界|植物|僵尸|game|pvz|plants|taiko|winlator|chess).*")
+                || p.matches(".*(game|pvz|plantsvszombies|yylgame|mhzwzjs|xjfxtm|taiko819|winlator|tttvv|bejoy|mrgje).*"))
+            return CAT_GAMES;
+        // 黑客 / Termux / 安全工具
+        if (l.matches(".*(termux|nethunter|kali|黑客|渗透|hack|终端|terminal|shell|exploit|frida|magisk|supersu|wireguard|wireshark|kismet|nmap|burp).*")
+                || p.matches(".*(termux|nethunter|nhterm|nhvnc|csploit|supersu|ghostlock|bravedns|adguard|frida|magisk|kali|winlator|connectbot).*"))
+            return CAT_HACKER;
+        // 通讯与社交
+        if (l.matches(".*(电话|拨号|联系人|信息|短信|邮件|微信|qq|钉钉|飞书|微博|telegram|whatsapp|signal|mail|messages|contacts|phone|sms|dialer|chat).*")
+                || p.matches(".*(fossify\\.phone|fossify\\.messages|fossify\\.contacts|mms|messaging|dialer|contacts|tencent\\.mm|mobileqq|wechat|telegram|whatsapp|signal|fsck\\.k9|email|dingtalk|feishu|lark|weibo).*"))
+            return CAT_SOCIAL;
+        // 媒体：音乐 / 视频 / 阅读 / 拍照相册
+        if (l.matches(".*(音乐|视频|阅读|听书|播放|影视|直播|相机|相册|图库|照片|扫描|music|video|movie|read|book|audio|podcast|player|photo|gallery|camera|scanner).*")
+                || p.matches(".*(music|player|video|youku|iqiyi|qqlive|bili|aweme|kuaishou|kugou|netease\\.music|podcast|audio|ximalaya|zhihu|toutiao|news|article|camera|gallery|photos|opencamera|scanner|camscanner).*"))
+            return CAT_MEDIA;
+        // 学习办公
+        if (l.matches(".*(学习|学校|课程|笔记|作业|词典|单词|翻译|办公|文档|表格|演示|编程|python|arduino|讲师|课堂|office|wps|pdf|notes?|dictionary|school|class|quiz|kahoot|foxit|docs|word|excel|powerpoint|translate|code|coding).*")
+                || p.matches(".*(arduino|office|wps|pdf|notes?|dictionary|quiz|kahoot|foxit|tencent\\.docs|readpad|whiteboard|python|codemao|w3cschool|pythonteach|pythoncompiler|vipkid|superwords|aistudy|lego|youdao|ecnup|kjszzsxf|chou\\.code|survivalmanual).*"))
+            return CAT_STUDY;
+        // 工具：测量 / 投屏 / NFC / 遥控 / 打印 / 系统工具 / 商店 / 浏览器 / 键盘
+        if (l.matches(".*(工具|测量|卷尺|水平仪|指南针|手电|扫描|投屏|投影|打印|遥控|空调|万能|智能家居|地图|导航|浏览器|搜索|输入法|键盘|设置|天气|文件|计算器|时钟|日历|放大|分贝|噪音|测距|tool|measure|compass|flashlight|cast|print|remote|nfc|wifi|browser|search|keyboard|settings|weather|file|calculator|clock|calendar|translate).*")
+                || p.matches(".*(measure|camera\\.canoneo|aidistance|celiang|chengmi|teredy|compass|flashlight|cast|projection|transscreen|happycast|bnncast|hpplay|screenprojection|printer|print|remotecontroller|yaokongqi|nfctool|nfcwriter|nfccard|nfc|smadom|enfc|wifilocating|tailscale|vpn|kdeconnect|authenticator|malwarescanner|findlocation|location|gps|gpstoolbox|metaldetector|amplifyfy|whiteboard|electrician|powerdumper|documentsui|file|manager|calculator|clock|calendar|settings|weather|documentsui|baidu\\.searchbox|quark|fennec|emmx|officehub|survivalmanual|hichip|visualworld|smarthome|midea|gree|xiaomi|hichip|easyshare|fastdraw|keyboard|inputmethod|ganmingzhu|kdeconnect|nextcloud|syncthing|termux\\.api|termux\\.boot|termux\\.styling|termux\\.tasker|termux\\.widget|termux\\.window|termux\\.x11).*"))
+            return CAT_TOOLS;
+        return CAT_OTHERS;
     }
 
+    private static final String[] HOME_PIN_ORDER = {
+            "com.meao.launcher", "com.deepseek.chat",
+            "com.tencent.mm", "com.tencent.mobileqq", "com.eg.android.AlipayGphone",
+            "com.autonavi.minimap", "cn.wps.moffice_eng", "com.microsoft.office.officehub",
+            "com.github.android", "tv.danmaku.bili", "com.ss.android.ugc.aweme",
+            "com.xingin.xhs", "com.ximalaya.ting.android", "com.zhihu.android",
+            "com.celzero.bravedns", "com.aurora.store", "com.apkpure.aegon",
+            "org.fdroid.fdroid", "com.looker.droidify", "com.higoplayservice.higoplay",
+            "com.tailscale.ipn", "org.kde.kdeconnect_tp",
+            "org.fossify.clock", "org.fossify.calendar", "org.fossify.notes",
+            "org.fossify.filemanager", "org.fossify.contacts", "org.fossify.musicplayer",
+            "org.fossify.gallery", "com.huawei.camera", "com.fsck.k9", "com.microsoft.emmx"
+    };
+
     private static boolean isUsefulHomeApp(AppItem a) {
-        String p = a.pkg == null ? "" : a.pkg.toLowerCase(Locale.US);
-        String l = a.label == null ? "" : a.label.toLowerCase(Locale.US);
-        return (p.startsWith("org.fossify.") && !p.equals("org.fossify.gallery"))
-                || p.equals("org.fdroid.fdroid")
-                || p.equals("com.termux")
-                || p.equals("org.mozilla.fennec_fdroid")
-                || p.equals("com.offsec.nethunter")
-                || p.endsWith(".settingsactivity")
-                || p.contains("settingsactivity")
-                || p.contains("deepseek") || l.contains("deepseek");
+        // 兼容旧调用：主页精选列表由 HOME_PIN_ORDER 决定，其余按分类进文件夹
+        return true;
+    }
+
+    private static String folderTitleFor(String cat) {
+        if (CAT_HUAWEI.equals(cat)) return "Huawei";
+        if (CAT_HACKER.equals(cat)) return "Hacker";
+        if (CAT_TOOLS.equals(cat)) return "Tools";
+        if (CAT_SOCIAL.equals(cat)) return "Social";
+        if (CAT_MEDIA.equals(cat)) return "Media";
+        if (CAT_STUDY.equals(cat)) return "Study";
+        if (CAT_GAMES.equals(cat)) return "Games";
+        return "Others";
     }
 
     private boolean isOwnSettings(String pkg, String cls) {
@@ -218,10 +295,14 @@ public class HomeView extends View {
             if (pkg.equals(own)) {
                 if (!cls.endsWith("SettingsActivity")) continue;
             } else {
-                if (pkg.startsWith("com.huawei.") || pkg.startsWith("com.honor.")
-                        || pkg.equals("com.android.settings")
+                if (pkg.startsWith("com.huawei.") || pkg.startsWith("com.honor.") || pkg.startsWith("com.hihonor.")) {
+                    if (!isUsefulHuaweiApp(pkg)) continue;
+                } else if (pkg.equals("com.android.settings")
+                        || pkg.equals("com.android.stk")
                         || pkg.equals("org.fossify.home")
-                        || pkg.equals("app.lawnchair") || pkg.equals("com.gaurav.avnc")) continue;
+                        || pkg.equals("peterfajdiga.fastdraw")
+                        || pkg.equals("app.lawnchair") || pkg.equals("app.olauncher")
+                        || pkg.equals("com.gaurav.avnc")) continue;
             }
             if (seenPkg.containsKey(pkg)) continue;
             seenPkg.put(pkg, true);
@@ -253,33 +334,65 @@ public class HomeView extends View {
         Set<String> hidden = sp.getStringSet("hidden", new HashSet<String>());
         HashSet<String> dockKeys = new HashSet<>();
         for (AppItem a : dockApps) if (!a.pkg.isEmpty() && !a.cls.isEmpty()) dockKeys.add(a.pkg + "/" + a.cls);
+        for (AppItem a : apps) a.hidden = hidden.contains(a.pkg) || hidden.contains(a.pkg + "/" + a.cls);
+
         gridApps.clear();
+        homeEntries.clear();
+        homeFolders.clear();
+        HashSet<String> pinnedPkgs = new HashSet<>();
+        // 1) 主页直接展示的精选好应用（保持固定顺序）
+        for (String pkg : HOME_PIN_ORDER) {
+            for (AppItem a : apps) {
+                if (a.hidden || !pkg.equals(a.pkg)) continue;
+                if (dockKeys.contains(a.pkg + "/" + a.cls)) continue;
+                gridApps.add(a);
+                pinnedPkgs.add(a.pkg);
+                break;
+            }
+        }
+        // 2) 其余应用按分类装进 iOS 风格文件夹
+        HashMap<String, Folder> map = new HashMap<>();
+        for (String cat : LIB_CATS) {
+            Folder f = new Folder(); f.cat = cat; f.title = folderTitleFor(cat);
+            map.put(cat, f);
+        }
         for (AppItem a : apps) {
-            a.hidden = hidden.contains(a.pkg);
             if (a.hidden) continue;
             if (dockKeys.contains(a.pkg + "/" + a.cls)) continue;
-            if (!isUsefulHomeApp(a)) continue;
-            gridApps.add(a);
+            if (pinnedPkgs.contains(a.pkg)) continue;
+            Folder f = map.get(a.group);
+            if (f == null) f = map.get(CAT_OTHERS);
+            f.items.add(a);
         }
-        homePages = Math.max(1, (gridApps.size() + APPS_PER_PAGE - 1) / APPS_PER_PAGE);
+        // 文件夹顺序：Hacker / Tools / Huawei / Social / Media / Study / Games / Others
+        for (String cat : LIB_CATS) {
+            Folder f = map.get(cat);
+            if (f.items != null && !f.items.isEmpty()) homeFolders.add(f);
+        }
+        homeEntries.addAll(gridApps);
+        homeEntries.addAll(homeFolders);
+        homePages = Math.max(1, (homeEntries.size() + APPS_PER_PAGE - 1) / APPS_PER_PAGE);
         libraryPage = homePages;
         pageCount = homePages + 1;
         if (page > pageCount - 1) page = pageCount - 1;
+        if (openFolder != null) {
+            Folder found = null;
+            for (Folder f : homeFolders) if (f.title.equals(openFolder.title)) { found = f; break; }
+            openFolder = found;
+        }
         buildLibraryGroups(hidden);
     }
 
     private void buildLibraryGroups(Set<String> hidden) {
         libGroups.clear();
         ArrayList<AppItem> sec = new ArrayList<>();
-        for (AppItem a : apps) if (hidden.contains(a.pkg)) sec.add(a);
+        for (AppItem a : apps) if (hidden.contains(a.pkg) || hidden.contains(a.pkg + "/" + a.cls)) sec.add(a);
         if (!sec.isEmpty()) {
             LibGroup g = new LibGroup(); g.title = "隐藏应用 · Secret"; g.items.addAll(sec); libGroups.add(g);
         }
-        String[] cats = {"通讯 Communication", "相机与照片 Camera & Photos", "媒体与阅读 Media & Reading",
-                "学习与办公 Study & Work", "网络与工具 Network & Tools", "其他 / 不常用 Others"};
-        for (String c : cats) {
+        for (String c : LIB_CATS) {
             LibGroup g = new LibGroup(); g.title = c;
-            for (AppItem a : apps) if (!hidden.contains(a.pkg) && c.equals(a.group)) g.items.add(a);
+            for (AppItem a : apps) if (!(hidden.contains(a.pkg) || hidden.contains(a.pkg + "/" + a.cls)) && c.equals(a.group)) g.items.add(a);
             if (!g.items.isEmpty()) libGroups.add(g);
         }
     }
@@ -288,9 +401,10 @@ public class HomeView extends View {
         if (item == null || item.pkg == null || item.pkg.isEmpty()) return;
         SharedPreferences sp = secretPrefs();
         Set<String> hidden = new HashSet<>(sp.getStringSet("hidden", new HashSet<String>()));
+        String key = item.pkg + "/" + item.cls;
         boolean nowHidden;
-        if (hidden.contains(item.pkg)) { hidden.remove(item.pkg); nowHidden = false; }
-        else { hidden.add(item.pkg); nowHidden = true; }
+        if (hidden.contains(item.pkg) || hidden.contains(key)) { hidden.remove(item.pkg); hidden.remove(key); nowHidden = false; }
+        else { hidden.add(key); nowHidden = true; }
         sp.edit().putStringSet("hidden", hidden).apply();
         applyFilters();
         Toast.makeText(getContext(), nowHidden ? ("已隐藏: " + item.label) : ("已恢复: " + item.label), Toast.LENGTH_SHORT).show();
@@ -435,8 +549,39 @@ public class HomeView extends View {
 
     // ---------------- 壁纸 ----------------
 
+    private boolean readWallpaperPrefs() {
+        SharedPreferences sp = getContext().getSharedPreferences(MeaoTheme.PREFS, Context.MODE_PRIVATE);
+        wpAuto = sp.getBoolean("wallpaper_auto", true);
+        wpSel = sp.getString("wallpaper_selected", "");
+        String sig = (wpAuto ? "1" : "0") + "|" + wpSel;
+        if (!sig.equals(wpSig)) { wpSig = sig; return true; }
+        return false;
+    }
+
+    private void syncWallpaperPrefs() {
+        if (!readWallpaperPrefs()) return;
+        if (wpPaths.isEmpty()) return;
+        if (wpAuto) {
+            nextWpAt = System.currentTimeMillis() + WALLPAPER_INTERVAL_MS;
+            return;
+        }
+        int idx = -1;
+        if (!wpSel.isEmpty()) {
+            for (int i = 0; i < wpPaths.size(); i++) {
+                if (wpPaths.get(i).endsWith("/" + wpSel)) { idx = i; break; }
+            }
+        }
+        if (idx < 0) idx = wpIndex % wpPaths.size();
+        wpIndex = idx;
+        nextWpAt = Long.MAX_VALUE / 2;
+        boolean wasLoading = wpLoading;
+        loadWallpaperAsync(idx);
+        if (wasLoading) wpSig = "__pending__";
+    }
+
     private void loadWallpaperList() {
         wpPaths.clear();
+        readWallpaperPrefs();
         File dir = new File(Environment.getExternalStorageDirectory(), "Meao/wallpapers");
         File[] fs = dir.listFiles();
         if (fs != null) {
@@ -446,7 +591,16 @@ public class HomeView extends View {
             }
         }
         Collections.sort(wpPaths);
-        if (!wpPaths.isEmpty()) { wpIndex = 0; loadWallpaperAsync(0); }
+        if (!wpPaths.isEmpty()) {
+            wpIndex = 0;
+            if (!wpAuto && !wpSel.isEmpty()) {
+                for (int i = 0; i < wpPaths.size(); i++) {
+                    if (wpPaths.get(i).endsWith("/" + wpSel)) { wpIndex = i; break; }
+                }
+            }
+            nextWpAt = wpAuto ? System.currentTimeMillis() + WALLPAPER_INTERVAL_MS : Long.MAX_VALUE / 2;
+            loadWallpaperAsync(wpIndex);
+        }
     }
 
     private static int computeSampleSize(int bw, int bh, int reqW, int reqH) {
@@ -495,7 +649,8 @@ public class HomeView extends View {
                             if (wpPrev != null && wpCur != wpPrev) wpPrev.recycle();
                             wpPrev = wpCur; wpAlpha = 0f; wpFadeStart = System.currentTimeMillis();
                         } else {
-                            wpCur = bmp; wpAlpha = 1f; nextWpAt = System.currentTimeMillis() + WALLPAPER_INTERVAL_MS;
+                            wpCur = bmp; wpAlpha = 1f;
+                            nextWpAt = wpAuto ? System.currentTimeMillis() + WALLPAPER_INTERVAL_MS : Long.MAX_VALUE / 2;
                             invalidate(); return;
                         }
                         wpCur = bmp; invalidate();
@@ -541,6 +696,13 @@ public class HomeView extends View {
     protected void onAttachedToWindow() { super.onAttachedToWindow(); attached = true; handler.removeCallbacks(ticker); handler.post(ticker); }
 
     @Override
+    public void onWindowFocusChanged(boolean hasWindowFocus) {
+        super.onWindowFocusChanged(hasWindowFocus);
+        if (!hasWindowFocus && openFolder != null) { openFolder = null; folderScrollY = 0; }
+        if (hasWindowFocus) invalidate();
+    }
+
+    @Override
     protected void onDetachedFromWindow() { attached = false; handler.removeCallbacks(ticker); handler.removeCallbacks(longPressRunnable); super.onDetachedFromWindow(); }
 
     private static int withAlpha(int color, int alpha) {
@@ -583,6 +745,10 @@ public class HomeView extends View {
         else drawGrid(canvas);
         drawPageDots(canvas);
         drawDock(canvas);
+        if (openFolder != null) {
+            hits.clear();
+            drawFolder(canvas);
+        }
         NavBar.draw(canvas, W, H, d, getContext());
     }
 
@@ -628,15 +794,20 @@ public class HomeView extends View {
 
     private void drawGrid(Canvas canvas) {
         int start = page * APPS_PER_PAGE;
-        int end = Math.min(gridApps.size(), start + APPS_PER_PAGE);
+        int end = Math.min(homeEntries.size(), start + APPS_PER_PAGE);
         textPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         textPaint.setTextSize(11.5f * d);
         for (int idx = start; idx < end; idx++) {
-            AppItem it = gridApps.get(idx);
+            Object e = homeEntries.get(idx);
             int n = idx - start;
             int col = n % 4, row = n / 4;
             float cx = col * cellW + cellW / 2f;
             float top = gridTop + row * cellH;
+            if (e instanceof Folder) {
+                drawFolderIcon(canvas, (Folder) e, cx, top);
+                continue;
+            }
+            AppItem it = (AppItem) e;
             float iconLeft = cx - iconSize / 2f;
             float iconTop = top + (cellH - iconSize) / 2f - 8 * d;
             RectF ir = new RectF(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize);
@@ -646,6 +817,168 @@ public class HomeView extends View {
             Hit h = new Hit(); h.item = it;
             h.rect = new RectF(cx - cellW * 0.46f, iconTop - 6 * d, cx + cellW * 0.46f, ty + 6 * d);
             hits.add(h);
+        }
+    }
+
+    private void drawFolderIcon(Canvas canvas, Folder f, float cx, float top) {
+        float size = iconSize;
+        float left = cx - size / 2f;
+        float iconTop = top + (cellH - size) / 2f - 8 * d;
+        RectF r = new RectF(left, iconTop, left + size, iconTop + size);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        boolean white = MeaoTheme.isWhite(getContext());
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(white ? 0xE6FFFFFF : 0xD90D1A13);
+        canvas.drawRoundRect(r, size * 0.24f, size * 0.24f, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.1f * d);
+        p.setColor(MeaoTheme.dockStroke(getContext()));
+        canvas.drawRoundRect(r, size * 0.24f, size * 0.24f, p);
+        int n = Math.min(4, f.items.size());
+        float pad = size * 0.13f, gap = size * 0.07f;
+        float m = (size - pad * 2 - gap) / 2f;
+        for (int i = 0; i < n; i++) {
+            AppItem it = f.items.get(i);
+            if (it.icon == null) continue;
+            float il = left + pad + (i % 2) * (m + gap);
+            float itp = iconTop + pad + (i / 2) * (m + gap);
+            RectF mr = new RectF(il, itp, il + m, itp + m);
+            canvas.drawBitmap(it.icon, null, mr, paint);
+        }
+        textPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        textPaint.setTextSize(11.5f * d);
+        float ty = r.bottom + 17 * d;
+        drawTextShadowed(canvas, ellipsize(f.title, 9), cx, ty, textPaint, 1, false, true);
+        Hit h = new Hit(); h.folder = f;
+        h.rect = new RectF(cx - cellW * 0.46f, iconTop - 6 * d, cx + cellW * 0.46f, ty + 6 * d);
+        hits.add(h);
+    }
+
+    private void drawFolder(Canvas canvas) {
+        Folder f = openFolder;
+        if (f == null) return;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xAA000000);
+        canvas.drawRect(0, 0, W, H, p);
+        boolean white = MeaoTheme.isWhite(getContext());
+        int accent = MeaoTheme.accent(getContext());
+        int fg = white ? 0xFF111315 : 0xFFD8FFE8;
+        int sub = white ? 0xFF6B7280 : 0xFF6FA083;
+        float top = 104 * d, bottom = H - NavBar.HEIGHT_DP * d - 18 * d;
+        folderCard.set(16 * d, top, W - 16 * d, bottom);
+        p.setColor(white ? 0xFFF4F5F7 : 0xFF09120D);
+        canvas.drawRoundRect(folderCard, 30 * d, 30 * d, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.2f * d);
+        p.setColor(white ? 0x22000000 : 0x5500FF88);
+        canvas.drawRoundRect(folderCard, 30 * d, 30 * d, p);
+
+        textPaint.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        textPaint.setTextSize(25 * d);
+        textPaint.setColor(fg);
+        textPaint.setTextAlign(Paint.Align.LEFT);
+        canvas.drawText(f.title, folderCard.left + 22 * d, folderCard.top + 44 * d, textPaint);
+        textPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        textPaint.setTextSize(11.5f * d);
+        textPaint.setColor(sub);
+        canvas.drawText(f.items.size() + " 个应用 · 长按可隐藏", folderCard.left + 23 * d, folderCard.top + 64 * d, textPaint);
+
+        // Done 按钮
+        float dw = 58 * d, dh = 30 * d;
+        folderBackRect.set(folderCard.right - dw - 14 * d, folderCard.top + 18 * d, folderCard.right - 14 * d, folderCard.top + 18 * d + dh);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(accent);
+        canvas.drawRoundRect(folderBackRect, dh / 2f, dh / 2f, p);
+        textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        textPaint.setTextSize(12.5f * d);
+        textPaint.setColor(MeaoTheme.accentText(getContext()));
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        Paint.FontMetrics fm = textPaint.getFontMetrics();
+        canvas.drawText("完成", folderBackRect.centerX(), folderBackRect.centerY() - (fm.ascent + fm.descent) / 2f, textPaint);
+
+        // 4 列应用网格（可滚动）
+        float innerLeft = folderCard.left + 8 * d;
+        float cx0 = (folderCard.width() - 16 * d) / 4f;
+        float gridTop = folderCard.top + 84 * d;
+        float gridBottom = folderCard.bottom - 10 * d;
+        float fCellH = 88 * d;
+        float isz = Math.min(cx0 * 0.62f, 52 * d);
+        int rows = (f.items.size() + 3) / 4;
+        float contentH = rows * fCellH + 4 * d;
+        folderMaxScroll = Math.max(0, contentH - (gridBottom - gridTop));
+        if (folderScrollY > folderMaxScroll) folderScrollY = folderMaxScroll;
+        if (folderScrollY < 0) folderScrollY = 0;
+        canvas.save();
+        canvas.clipRect(folderCard.left + 6 * d, gridTop, folderCard.right - 6 * d, gridBottom);
+        float y0 = gridTop - folderScrollY;
+        for (int i = 0; i < f.items.size(); i++) {
+            AppItem it = f.items.get(i);
+            int col = i % 4, row = i / 4;
+            float cx = innerLeft + col * cx0 + cx0 / 2f;
+            float cellTop = y0 + row * fCellH;
+            float il = cx - isz / 2f;
+            float itp = cellTop + 4 * d;
+            RectF ir = new RectF(il, itp, il + isz, itp + isz);
+            if (it.icon != null) canvas.drawBitmap(it.icon, null, ir, paint);
+            textPaint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            textPaint.setTextSize(10 * d);
+            textPaint.setColor(fg);
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText(ellipsize(it.label, 8), cx, ir.bottom + 15 * d, textPaint);
+            Hit h = new Hit(); h.item = it;
+            h.rect = new RectF(cx - cx0 * 0.47f, itp - 2 * d, cx + cx0 * 0.47f, ir.bottom + 17 * d);
+            hits.add(h);
+        }
+        canvas.restore();
+    }
+
+    private boolean handleFolderTouch(MotionEvent e) {
+        float x = e.getX(), y = e.getY();
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                downX = x; downY = y; folderLastY = y;
+                swiping = false; longPressFired = false; searchDown = false;
+                pressedHit = findHit(x, y);
+                handler.removeCallbacks(longPressRunnable);
+                if (pressedHit != null && pressedHit.item != null) handler.postDelayed(longPressRunnable, 550L);
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                if (Math.abs(x - downX) > 14 * d || Math.abs(y - downY) > 14 * d) handler.removeCallbacks(longPressRunnable);
+                float gridTop = folderCard.top + 84 * d, gridBottom = folderCard.bottom - 10 * d;
+                if (Math.abs(y - downY) > 12 * d && x > folderCard.left && x < folderCard.right && y > gridTop && y < gridBottom) {
+                    folderScrollY = Math.max(0, Math.min(folderMaxScroll, folderScrollY - (y - folderLastY)));
+                    invalidate();
+                }
+                folderLastY = y;
+                return true;
+            case MotionEvent.ACTION_UP:
+                handler.removeCallbacks(longPressRunnable);
+                if (longPressFired) return true;
+                if (Math.abs(x - downX) < 18 * d && Math.abs(y - downY) < 18 * d) {
+                    if (NavBar.handleTap(getContext(), W, H, d, downX, downY, new NavBar.Callbacks() {
+                        @Override public void onBack() { closeFolder(); }
+                    })) { closeFolder(); return true; }
+                    if (folderBackRect.contains(downX, downY) || !folderCard.contains(downX, downY)) { closeFolder(); return true; }
+                    for (Hit h : hits) {
+                        if (h.rect.contains(downX, downY)) {
+                            if (h.item != null) { AppItem it = h.item; closeFolder(); launch(it); }
+                            break;
+                        }
+                    }
+                }
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                handler.removeCallbacks(longPressRunnable);
+                return true;
+        }
+        return true;
+    }
+
+    public void closeFolder() {
+        if (openFolder != null || folderScrollY != 0) {
+            openFolder = null; folderScrollY = 0;
+            invalidate();
         }
     }
 
@@ -801,6 +1134,7 @@ public class HomeView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        if (openFolder != null) return handleFolderTouch(e);
         float x = e.getX(), y = e.getY();
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
@@ -842,7 +1176,13 @@ public class HomeView extends View {
                         @Override public void onBack() { /* 主屏返回：无事发生 */ }
                     })) return true;
                     for (Hit h : hits) {
-                        if (h.rect.contains(downX, downY)) { launch(h.item); break; }
+                        if (h.rect.contains(downX, downY)) {
+                            if (h.folder != null) {
+                                openFolder = h.folder; folderScrollY = 0;
+                                hits.clear(); invalidate();
+                            } else launch(h.item);
+                            break;
+                        }
                     }
                 }
                 return true;

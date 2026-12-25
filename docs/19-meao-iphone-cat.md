@@ -16,25 +16,50 @@ Redroid（Android 15）+ AVNC 在手机上是通过 VNC 画面串流：
   自绘在 Meao 里（返回/主页/最近任务），不再用 iPhone Home 条；
   修复了旧 targetSdk=23 在华为上被保留底部 193px、无法铺满的问题：targetSdk 提到 28 + FLAG_LAYOUT_NO_LIMITS，
   窗口 Requested h 从 2147 变为 2340，整块屏幕（顶部挖孔区 + 底部导航区）都用满。
-- **干净圆角图标 + 猫脸图库**：普通应用按钮改成干净的 iOS 圆角方形（真实开源应用图标）；
+- **干净圆角图标 + 猫脸图库**：普通应用按钮改成干净的 iOS 圆角方形（真实应用图标）；
   Dock 最后一个是**粉色猫脸按钮**，点击打开**华为原版图库**（`com.huawei.photos`，自动成片/时刻功能用华为的）。
-  主屏只保留常用 11 个应用（Fossify Phone/Contacts/Calendar/Clock/Notes/FileManager/Music、Fennec、F-Droid、Termux、DeepSeek、Meao Settings 等）。
-- **App 资源库 + 搜索 + 隐藏应用（仿 Apple）**：
-  - 主屏左滑最后一页是 **App Library**：顶部搜索框 + 全部应用按分类分组、组内按名称排序
-    （通讯 / 相机与照片 / 媒体与阅读 / 学习与办公 / 网络与工具 / 其他不常用）；
+- **仿 Apple 主屏 + 文件夹分组**：
+  - 精选常用/好用的应用到主屏（最多 24 个/页，含社交/支付/地图/办公/视频/应用商店/开源工具/Fossify 全套/相机等）；
+  - 其余全部应用自动装进 iOS 风格**文件夹**（2×2 迷你图标预览，点开是毛玻璃卡片 + 4 列图标网格，多应用可上下滑动）：
+    **Hacker**（Termux 全家桶、NetHunter/KEX/Store/NHTerm/NHVNC、cSploit、SuperSU、RethinkDNS 等黑客/安全/Termux 工具）、
+    **Tools**（测量/投屏/NFC/遥控/打印/浏览器/输入法等）、
+    **Huawei**（相机外的华为实用系统应用：图库、计算器、日历、时钟、指南针、联系人、邮件、文件管理、记事本、录音机、天气、手电筒、地图等；
+    只保留白名单，其余华为广告/视频/阅读/浏览器/钱包/健康等预装不显示）、
+    **Social / Media / Study / Games / Others**；
+  - 长按任意应用（主屏/文件夹/资源库均可）可**隐藏到资源库的「隐藏应用 · Secret」组**，再次长按恢复。
+- **App 资源库 + 搜索（仿 Apple）**：
+  - 主屏左滑最后一页是 **App Library**：顶部搜索框 + 全部应用按上述分类分组、组内按名称排序；
   - 点搜索框打开 **Meao 搜索页**：可搜索所有应用（含隐藏/不常用应用），显示图标/名称/分类；
-  - 长按任意应用图标可**隐藏到资源库的「隐藏应用 · Secret」组**，再次长按恢复；
-  - 不常用/乱七八糟的应用不再出现在桌面，只能在资源库/搜索里找到；华为/荣耀包、Lawnchair、AVNC、系统设置入口均已隐藏。
-- **Meao Settings**（替换系统设置图标出现在主屏）：
-  - **自动车机模式**：打开后显示 `···` 动画监听状态；蓝牙连接/断开时自动开关免打扰；
+  - 华为/荣耀只收录白名单里的实用系统应用，其余预装包不进入列表。
+- **应用商店**：Aurora Store（Google Play 客户端，F-Droid 版 v4.8.6 安装包已装）、APKPure、F-Droid、Droid-ify、HiGoPlay、NetHunter Store 等，
+  常用商店直接固定在主屏（系统本身无 GMS，所以用 Aurora 登录 Google 账号后下载 Play 应用）。
+- **Meao Settings**（主屏 Settings 图标，可上下滚动，iOS 卡片风 + 绿黑客/白主题）：
+  - **晕车模式 Vehicle Motion Cues**（仿 Apple）：前台服务 + 透明悬浮层，在屏幕左右边缘各画 7 个白色圆点，
+    随线性加速度/晃动反向漂移（无传感器时柔和周期运动），缓解坐车看屏幕晕车；需要 `SYSTEM_ALERT_WINDOW`
+    与 `FOREGROUND_SERVICE`，`appops set com.meao.launcher SYSTEM_ALERT_WINDOW allow` 授予；通知渠道用反射兼容旧 android.jar 编译。
+  - **可配置飞行模式**：
+    - 主开关「飞行模式」+ 三个分项「允许蜂窝 / GSM」「允许 Wi-Fi」「允许蓝牙」，默认全不允许（标准飞行模式全关）；
+    - 允许 Wi-Fi / 蓝牙：官方 `cmd connectivity airplane-mode enable` 后用 root `svc wifi/bluetooth enable` 拉回，
+      实测空中模式开着仍可 Wi-Fi/蓝牙在线；
+    - 允许蜂窝 / GSM：Android 12 官方飞行模式会把蜂窝射频 POWER_OFF，单纯 `svc data enable` 无法恢复；
+      因此切到**软件飞行模式**：关闭官方飞行模式（蜂窝射频/通话/数据保持在线），只关 Wi-Fi/蓝牙，
+      实测 `airplane_mode_on=0`、`mRadioPowerState=1`、`mobile_data=1`、Wi-Fi/蓝牙按分项关闭；取消允许蜂窝则切回官方飞行模式（射频 POWER_OFF）。
+      关主开关时官方关闭并恢复 Wi-Fi/蓝牙/数据。
+    - 全部 root 命令通过 `/debug_ramdisk/su -c`（Magisk 内存态 su），Meao uid 的 su 授权写入 `root-stabilize.sh` 每次 root 后自动执行。
+  - **系统广告拦截 AdGuard DNS**：切换 Private DNS（`private_dns_mode=hostname` + `private_dns_specifier=dns.adguard-dns.com`），
+    全系统 Wi-Fi/移动网络 DNS 层拦截广告/追踪域名；另在 `debloat-adblock.sh` 关闭华为广告/推荐设置项（`location_huawei_ads=0`、
+    `harmony_launcher_recommend=0`、`load_online_resource=0` 等）。
   - **免打扰 Do Not Disturb**：直接开关（已通过 `settings put secure enabled_notification_policy_access_packages com.meao.launcher` 授权）；
-  - **华为图库**、**Android 系统设置**入口；
-  - **主题 Theme**：**绿色黑客主题（黑 + 荧光绿，默认）** 与 **白色主题（Apple 风白底绿点缀）** 一键切换。
-- **去掉华为云空间购买提示**：进一步禁用 Huawei 云/备份/会员类服务：
-  `com.huawei.hicloud`、`assetsync`、`assetsyncservice`、`hwid`、`hms.dupdateengine`（之前已禁）
-  + `com.huawei.localBackup`、`com.huawei.privatespace`、`com.huawei.trustspace`、
-  `com.huawei.hmsapp.litegames.hmservice`、`com.huawei.onekeylock.hmservice`、
-  `com.huawei.ohos.healthservice`、`com.huawei.hifolder`（全部 `pm disable-user --user 0`，可逆）。
+  - **壁纸**：`自动轮播壁纸` 开关 + `选择固定壁纸`（WallpaperPickerActivity：自动轮播 tile + 12 张壁纸缩略图网格，
+    选固定后写 `wallpaper_auto=false` + `wallpaper_selected=<文件名>`，HomeView 每秒检查 prefs 热刷新；默认自动轮播）；
+  - **主题 Theme**：**绿色黑客主题（黑 + 荧光绿，默认）** 与 **白色主题（Apple 风白底绿点缀）** 一键切换；
+  - **华为图库**、**Android 系统设置**入口。
+- **去掉华为云空间购买提示 + 停用预装垃圾（可逆）**：`scripts/meao/debloat-adblock.sh` 统一执行
+  `pm disable-user --user 0`：华为云/备份/会员（hicloud、assetsync、assetsyncservice、hwid、hms.dupdateengine、localBackup、
+  privatespace、trustspace、hmsapp.litegames.hmservice、onekeylock.hmservice、ohos.healthservice、hifolder、contacts.sync）
+  + 视频/阅读/应用市场/浏览器/钱包/健康/智能家居/音乐/游戏/推荐/我的华为等预装；
+  并卸载旧桌面（Lawnchair、Olauncher）和 AVNC（`pm uninstall --user 0`）。恢复：`adb shell pm enable --user 0 <pkg>`。
+  之前禁用的 OTA/更新与云空间包也保留在脚本里（幂等）。
 - **Meao Photos（仿 Apple 照片 + 华为式自动成片）**：
   - 打开是黑色仿 iOS Photos：3 列圆角缩略图网格，支持上下滚动、点选多张；
   - 顶部 `自动成片` / 底部 `一键成片`：用 **MediaCodec + EGL**（纯 Java，无 ffmpeg 依赖）在手机本地把照片编码成
@@ -42,11 +67,12 @@ Redroid（Android 15）+ AVNC 在手机上是通过 VNC 画面串流：
     `/sdcard/Meao/videos/meao_auto_<时间>.mp4`；实测 9 张猫壁纸 16.2 秒视频约 3 秒生成完；
   - 选中的照片优先，未选则默认取前 9 张（Meao 猫壁纸优先，然后是系统相册最近照片，共最多 150 张列表、成片最多 12 张）；
   - 底部 `播放视频` 用内置 VideoActivity 循环播放刚生成的视频，同样带底部正常 Android 三键导航栏。
-- **猫猫壁纸自动轮播**：读取 `/sdcard/Meao/wallpapers/meao_*.jpg`，每 18 秒淡入淡出切换下一张。
+- **猫猫壁纸**：读取 `/sdcard/Meao/wallpapers/meao_*.jpg`；默认每 18 秒淡入淡出自动轮播（可在 Settings 关掉并固定一张静态壁纸）。
 - **自动生成猫壁纸/视频**（`meao-wallpapers.py`）：
   - 只读你放进私有目录的**已确认含猫照片**（默认不放公开仓库，公开仓库只有代码）；
-  - 每张猫照自动生成 3 种 1080×2340 仿 iOS 壁纸：全屏夜景 `full`、虚化背景卡片 `card`、猫头剪影 `cathead`；
-  - `--video` 用 ffmpeg 自动合成 720×1560 循环猫猫视频 `/sdcard/Meao/videos/meao_cat_loop.mp4`（Ken Burns 轻动效）；
+  - 每张猫照自动生成 4 种 1080×2340 仿 iOS 壁纸：全屏铺满 `full`、虚化背景圆角卡片 `card`（已去掉被嫌丑的猫爪，只留一条细线）、
+    毛玻璃大字+大卡片 `glass`、渐变猫头剪影 `cathead`（共 12 张）；
+  - `--video` 用 ffmpeg 自动合成 720×1560 循环猫猫视频 `/sdcard/Meao/videos/meao_cat_loop.mp4`；
   - `MeaoWallpaperService` 是可选动态壁纸，循环播放该视频（系统选择动态壁纸时选 Meao 即可）。
 - **自动更新**：`auto-wallpapers.sh` + systemd 用户定时器 `meao-wallpapers.timer`（每天 03:00 + 开机 2 分钟）
   会重新扫描私有猫照目录、生成壁纸和视频并推送到手机 `/sdcard/Meao`，再重启 Meao 刷新。
@@ -54,7 +80,7 @@ Redroid（Android 15）+ AVNC 在手机上是通过 VNC 画面串流：
 - **宿主全屏**：`settings put global policy_control immersive.full=*` 隐藏华为状态栏/导航栏，
   Meao 自绘顶部状态栏 + 底部正常 Android 三键栏，所以上下区域都被利用且整屏 1080×2340 无黑边。
 - **默认主屏**：`cmd package set-home-activity --user 0 com.meao.launcher/.MainActivity` 设为默认；
-  Lawnchair 不再作为默认启动器（保留仅作极端兜底，界面中看不到）。Redroid 已停止并默认不自动展示
+  Lawnchair/Olauncher 已卸载、AVNC 已卸载；Fossify Home 保留但界面中不显示（极端兜底）。Redroid 已停止并默认不自动展示
   （root-watch 中 `AUTO_TERMUX_BOOT`/`AUTO_REDROID_VIEW` 默认 0，需要时再设 1 开启）。
 
 ## 构建与安装
@@ -66,8 +92,14 @@ scripts/meao/build.sh /tmp/meao.apk
 printf '%s\n' "$HOME/meao-cat-photos" > ~/.config/meao/cat-src   # 换成你自己的猫照目录
 scripts/meao/auto-wallpapers.sh
 
-# 安装 APK、设为默认主屏、隐藏宿主状态栏
+# 安装 APK、设为默认主屏、隐藏宿主状态栏、授权悬浮窗/DND、开启系统级广告拦截、停用华为预装垃圾
 scripts/meao/install-meao.sh
+
+# 单独重跑去广告/去预装（可逆）
+scripts/meao/debloat-adblock.sh
+
+# root 后自动执行：授权 Meao uid su + 悬浮窗 appops + 私有 DNS
+scripts/root-stabilize.sh
 ```
 
 ## 隐私

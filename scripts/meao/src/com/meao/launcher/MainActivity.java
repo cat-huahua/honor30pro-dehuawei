@@ -8,6 +8,8 @@ import android.view.WindowManager;
 import java.lang.reflect.Field;
 
 public class MainActivity extends Activity {
+    private HomeView homeView;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -21,7 +23,14 @@ public class MainActivity extends Activity {
             f.setInt(lp, 1); // SHORT_EDGES
             getWindow().setAttributes(lp);
         } catch (Throwable ignored) { }
-        setContentView(new HomeView(this));
+        homeView = new HomeView(this);
+        setContentView(homeView);
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        if (homeView != null) homeView.closeFolder();
     }
 
     private void applyImmersive() {

@@ -137,17 +137,7 @@ public class SearchActivity extends Activity {
     @Override protected void onDestroy() { alive = false; super.onDestroy(); }
 
     private static String categoryOf(String pkg, String label) {
-        String p = pkg == null ? "" : pkg.toLowerCase(Locale.US);
-        String l = label == null ? "" : label.toLowerCase(Locale.US);
-        if (l.matches(".*(电话|拨号|联系人|信息|短信|邮件|qq|微信|telegram|whatsapp|signal|mail|messages|contacts|phone|sms).*")
-                || p.matches(".*(fossify\\.phone|fossify\\.messages|fossify\\.contacts|mms|messaging|dialer|contacts|tencent\\.mm|wechat|telegram|whatsapp|signal|mail).*")) return "通讯";
-        if (l.matches(".*(相机|相册|图库|照片|扫描|camera|photo|gallery|scanner).*") || p.matches(".*(camera|gallery|photos|scanner).*")) return "相机与照片";
-        if (l.matches(".*(音乐|视频|阅读|听书|播放|music|video|read|book|audio|podcast|player|fm).*") || p.matches(".*(music|player|video|youku|iqiyi|bili|kugou|netease\\.music|podcast|audio).*")) return "媒体与阅读";
-        if (l.matches(".*(学习|学校|课程|笔记|日历|时钟|文件|计算器|词典|arduino|office|wps|pdf|notes?|calendar|clock|file|manager|dictionary|school|class|quiz|kahoot|foxit|calculator).*")
-                || p.matches(".*(arduino|office|wps|pdf|notes?|calendar|clock|file|manager|dictionary|quiz|kahoot|foxit|calculator).*")) return "学习与办公";
-        if (l.matches(".*(浏览器|设置|网络|连接|工具|搜索|browser|settings|vpn|termux|fdroid|nethunter|connect|split|share|deepseek|ai).*")
-                || p.matches(".*(browser|fennec|firefox|edge|chrome|quark|vpn|termux|fdroid|nethunter|settings|connect|split|share|deepseek).*")) return "网络与工具";
-        return "其他 / 不常用";
+        return HomeView.categoryOf(pkg, label);
     }
 
     private Bitmap loadIcon(Drawable src) {
@@ -184,10 +174,14 @@ public class SearchActivity extends Activity {
                     if (pkg.equals(own)) {
                         if (!cls.endsWith("SettingsActivity")) continue;
                     } else {
-                        if (pkg.startsWith("com.huawei.") || pkg.startsWith("com.honor.")
-                                || pkg.equals("com.android.settings")
+                        if (pkg.startsWith("com.huawei.") || pkg.startsWith("com.honor.") || pkg.startsWith("com.hihonor.")) {
+                            if (!HomeView.isUsefulHuaweiApp(pkg)) continue;
+                        } else if (pkg.equals("com.android.settings")
+                                || pkg.equals("com.android.stk")
                                 || pkg.equals("org.fossify.home")
-                                || pkg.equals("app.lawnchair") || pkg.equals("com.gaurav.avnc")) continue;
+                                || pkg.equals("peterfajdiga.fastdraw")
+                                || pkg.equals("app.lawnchair") || pkg.equals("app.olauncher")
+                                || pkg.equals("com.gaurav.avnc")) continue;
                     }
                     if (seen.containsKey(pkg)) continue;
                     seen.put(pkg, true);
