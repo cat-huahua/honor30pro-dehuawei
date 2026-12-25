@@ -19,5 +19,6 @@ $ADB shell 'settings put global policy_control immersive.full=*'
 echo "[4/4] 设为默认主屏并启动"
 $ADB shell 'cmd package set-home-activity --user 0 com.meao.launcher/.MainActivity 2>/dev/null || cmd package set-home-activity com.meao.launcher/.MainActivity 2>/dev/null || true'
 $ADB shell 'am force-stop com.gaurav.avnc 2>/dev/null || true'
+$ADB shell 'cmd notification allow_dnd com.meao.launcher 2>/dev/null || true; settings put secure enabled_notification_policy_access_packages com.meao.launcher 2>/dev/null || true'
 $ADB shell 'am start -a android.intent.action.MAIN -c android.intent.category.HOME' >/dev/null
 echo "Meao 已安装/启动"

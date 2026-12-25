@@ -118,7 +118,7 @@ def style_cathead(im):
         pass
     return base.convert("RGB")
 
-STYLES = [("full", style_full), ("card", style_card), ("cathead", style_cathead)]
+STYLES = [("card", style_card), ("cathead", style_cathead), ("full", style_full)]
 
 def make_video(files, out_path):
     if not files:

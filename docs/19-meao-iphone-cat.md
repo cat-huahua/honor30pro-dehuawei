@@ -16,12 +16,25 @@ Redroid（Android 15）+ AVNC 在手机上是通过 VNC 画面串流：
   自绘在 Meao 里（返回/主页/最近任务），不再用 iPhone Home 条；
   修复了旧 targetSdk=23 在华为上被保留底部 193px、无法铺满的问题：targetSdk 提到 28 + FLAG_LAYOUT_NO_LIMITS，
   窗口 Requested h 从 2147 变为 2340，整块屏幕（顶部挖孔区 + 底部导航区）都用满。
-- **猫猫按钮**：所有应用图标裁成**猫头轮廓（带猫耳朵）**；Dock 里 Photos 按钮固定是**粉色猫脸**；
-  Meao 自己的桌面图标也是猫脸（`make-cat-icon.py` 生成，不含私人照片）。
-- **像华为但不用华为**：主屏隐藏 `com.huawei.*` / `com.honor.*` / Lawnchair / AVNC；
-  Dock 用开源套件替代：Fossify Phone（猫头电话）、Fossify Messages（猫头信息）、
-  Fennec F-Droid 浏览器（猫头浏览器）、Meao Photos（粉色猫脸相册）。其他已装的开源替代：
-  Fossify Contacts / Calendar / Clock / Notes / File Manager / Music Player、F-Droid、Termux 等都在网格里。
+- **干净圆角图标 + 猫脸图库**：普通应用按钮改成干净的 iOS 圆角方形（真实开源应用图标）；
+  Dock 最后一个是**粉色猫脸按钮**，点击打开**华为原版图库**（`com.huawei.photos`，自动成片/时刻功能用华为的）。
+  主屏只保留常用 11 个应用（Fossify Phone/Contacts/Calendar/Clock/Notes/FileManager/Music、Fennec、F-Droid、Termux、DeepSeek、Meao Settings 等）。
+- **App 资源库 + 搜索 + 隐藏应用（仿 Apple）**：
+  - 主屏左滑最后一页是 **App Library**：顶部搜索框 + 全部应用按分类分组、组内按名称排序
+    （通讯 / 相机与照片 / 媒体与阅读 / 学习与办公 / 网络与工具 / 其他不常用）；
+  - 点搜索框打开 **Meao 搜索页**：可搜索所有应用（含隐藏/不常用应用），显示图标/名称/分类；
+  - 长按任意应用图标可**隐藏到资源库的「隐藏应用 · Secret」组**，再次长按恢复；
+  - 不常用/乱七八糟的应用不再出现在桌面，只能在资源库/搜索里找到；华为/荣耀包、Lawnchair、AVNC、系统设置入口均已隐藏。
+- **Meao Settings**（替换系统设置图标出现在主屏）：
+  - **自动车机模式**：打开后显示 `···` 动画监听状态；蓝牙连接/断开时自动开关免打扰；
+  - **免打扰 Do Not Disturb**：直接开关（已通过 `settings put secure enabled_notification_policy_access_packages com.meao.launcher` 授权）；
+  - **华为图库**、**Android 系统设置**入口；
+  - **主题 Theme**：**绿色黑客主题（黑 + 荧光绿，默认）** 与 **白色主题（Apple 风白底绿点缀）** 一键切换。
+- **去掉华为云空间购买提示**：进一步禁用 Huawei 云/备份/会员类服务：
+  `com.huawei.hicloud`、`assetsync`、`assetsyncservice`、`hwid`、`hms.dupdateengine`（之前已禁）
+  + `com.huawei.localBackup`、`com.huawei.privatespace`、`com.huawei.trustspace`、
+  `com.huawei.hmsapp.litegames.hmservice`、`com.huawei.onekeylock.hmservice`、
+  `com.huawei.ohos.healthservice`、`com.huawei.hifolder`（全部 `pm disable-user --user 0`，可逆）。
 - **Meao Photos（仿 Apple 照片 + 华为式自动成片）**：
   - 打开是黑色仿 iOS Photos：3 列圆角缩略图网格，支持上下滚动、点选多张；
   - 顶部 `自动成片` / 底部 `一键成片`：用 **MediaCodec + EGL**（纯 Java，无 ffmpeg 依赖）在手机本地把照片编码成

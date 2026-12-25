@@ -268,9 +268,9 @@ public class GalleryActivity extends Activity {
             d = getResources().getDisplayMetrics().density;
             headerH = 92 * d;
             barH = 66 * d;
-            tp.setColor(Color.WHITE);
+            tp.setColor(MeaoTheme.text(GalleryActivity.this));
             tp.setTextAlign(Paint.Align.LEFT);
-            setBackgroundColor(0xFF0B0B10);
+            setBackgroundColor(MeaoTheme.bg(GalleryActivity.this));
             setSystemUiFlags();
         }
 
@@ -331,7 +331,7 @@ public class GalleryActivity extends Activity {
             super.onDraw(canvas);
             int w = getWidth(), h = getHeight();
             // 背景
-            canvas.drawColor(0xFF0B0B10);
+            canvas.drawColor(MeaoTheme.bg(GalleryActivity.this));
 
             // 照片网格（裁剪在网格区域内滚动）
             canvas.save();
@@ -355,7 +355,7 @@ public class GalleryActivity extends Activity {
                     canvas.restore();
                 } else {
                     p.setStyle(Paint.Style.FILL);
-                    p.setColor(0xFF1C1C24);
+                    p.setColor(MeaoTheme.placeholder(GalleryActivity.this));
                     canvas.drawRoundRect(r, 9 * d, 9 * d, p);
                 }
                 // 选择圈（Apple 风格）
@@ -387,9 +387,9 @@ public class GalleryActivity extends Activity {
 
             // 顶部标题栏（半透明毛玻璃感）
             p.setStyle(Paint.Style.FILL);
-            p.setColor(0xE60E0E15);
+            p.setColor(MeaoTheme.headerBg(GalleryActivity.this));
             canvas.drawRect(0, 0, w, headerH, p);
-            tp.setColor(Color.WHITE);
+            tp.setColor(MeaoTheme.text(GalleryActivity.this));
             tp.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
             tp.setTextSize(34 * d);
             canvas.drawText("Photos", 18 * d, 60 * d, tp);
@@ -397,30 +397,30 @@ public class GalleryActivity extends Activity {
             for (ImageItem it : images) if (it.selected) sel++;
             String genLabel = sel > 0 ? ("自动成片(" + sel + ")") : "自动成片";
             RectF hb = headerButtonRect();
-            drawRoundButton(canvas, hb, genLabel, 0xFFFF3B7F, Color.WHITE, 12.5f * d);
-            tp.setColor(0xFF8E8E93);
+            drawRoundButton(canvas, hb, genLabel, MeaoTheme.accent(GalleryActivity.this), MeaoTheme.accentText(GalleryActivity.this), 12.5f * d);
+            tp.setColor(MeaoTheme.sub(GalleryActivity.this));
             tp.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
             tp.setTextSize(11.5f * d);
             canvas.drawText("Meao Photos · " + images.size() + " 张", 19 * d, 80 * d, tp);
 
             // 底部工具栏（上方是宿主 Android 导航栏）
             p.setStyle(Paint.Style.FILL);
-            p.setColor(0xEE11111A);
+            p.setColor(MeaoTheme.barBg(GalleryActivity.this));
             canvas.drawRect(0, gridBottom, w, gridBottom + barH, p);
             p.setColor(0x22FFFFFF);
             canvas.drawRect(0, gridBottom, w, gridBottom + 1.2f * d, p);
-            NavBar.draw(canvas, w, h, d);
+            NavBar.draw(canvas, w, h, d, GalleryActivity.this);
             boolean allSelected = !images.isEmpty() && sel == images.size();
-            drawRoundButton(canvas, bottomButtonRect(0), allSelected ? "取消全选" : "全选", 0xFF2C2C36, Color.WHITE, 13 * d);
-            drawRoundButton(canvas, bottomButtonRect(1), "一键成片", 0xFFFF3B7F, Color.WHITE, 13 * d);
-            drawRoundButton(canvas, bottomButtonRect(2), "播放视频", 0xFF2C2C36, Color.WHITE, 13 * d);
+            drawRoundButton(canvas, bottomButtonRect(0), allSelected ? "取消全选" : "全选", MeaoTheme.card(GalleryActivity.this), MeaoTheme.text(GalleryActivity.this), 13 * d);
+            drawRoundButton(canvas, bottomButtonRect(1), "一键成片", MeaoTheme.accent(GalleryActivity.this), MeaoTheme.accentText(GalleryActivity.this), 13 * d);
+            drawRoundButton(canvas, bottomButtonRect(2), "播放视频", MeaoTheme.card(GalleryActivity.this), MeaoTheme.text(GalleryActivity.this), 13 * d);
 
             // 生成中遮罩
             if (generating) {
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(0xCC000000);
+                p.setColor(MeaoTheme.overlay(GalleryActivity.this));
                 canvas.drawRect(0, 0, w, h, p);
-                tp.setColor(Color.WHITE);
+                tp.setColor(MeaoTheme.text(GalleryActivity.this));
                 tp.setTextAlign(Paint.Align.CENTER);
                 tp.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
                 tp.setTextSize(20 * d);
@@ -430,10 +430,10 @@ public class GalleryActivity extends Activity {
                 float bx = (w - bw) / 2f, by = h * 0.48f;
                 p.setColor(0x33FFFFFF);
                 canvas.drawRoundRect(new RectF(bx, by, bx + bw, by + bh), bh / 2f, bh / 2f, p);
-                p.setColor(0xFFFF3B7F);
+                p.setColor(MeaoTheme.accent(GalleryActivity.this));
                 canvas.drawRoundRect(new RectF(bx, by, bx + bw * Math.max(0.02f, progress / 100f), by + bh), bh / 2f, bh / 2f, p);
                 tp.setTextSize(13 * d);
-                tp.setColor(0xCCFFFFFF);
+                tp.setColor(MeaoTheme.sub(GalleryActivity.this));
                 canvas.drawText(progress + "%", w / 2f, by + 34 * d, tp);
                 tp.setTextAlign(Paint.Align.LEFT);
             }

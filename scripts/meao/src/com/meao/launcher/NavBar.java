@@ -17,19 +17,19 @@ public class NavBar {
 
     public static final float HEIGHT_DP = 46f;
 
-    public static void draw(Canvas c, int w, int h, float d) {
+    public static void draw(Canvas c, int w, int h, float d, Context ctx) {
         float nh = HEIGHT_DP * d;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(0xF20C0C13);
+        p.setColor(MeaoTheme.navBg(ctx));
         c.drawRect(0, h - nh, w, h, p);
-        p.setColor(0x1FFFFFFF);
+        p.setColor(MeaoTheme.navLine(ctx));
         c.drawRect(0, h - nh, w, h - nh + 1.1f * d, p);
 
         Paint st = new Paint(Paint.ANTI_ALIAS_FLAG);
         st.setStyle(Paint.Style.STROKE);
         st.setStrokeWidth(2.1f * d);
-        st.setColor(0xE6FFFFFF);
+        st.setColor(MeaoTheme.navIcon(ctx));
         st.setStrokeJoin(Paint.Join.ROUND);
         st.setStrokeCap(Paint.Cap.ROUND);
         float cy = h - nh / 2f;
@@ -104,7 +104,7 @@ public class NavBar {
             setMeasuredDimension(w, h);
         }
         @Override protected void onDraw(Canvas canvas) {
-            NavBar.draw(canvas, getWidth(), getHeight(), d);
+            NavBar.draw(canvas, getWidth(), getHeight(), d, getContext());
         }
         @Override public boolean onTouchEvent(MotionEvent e) {
             if (e.getActionMasked() == MotionEvent.ACTION_UP) {
