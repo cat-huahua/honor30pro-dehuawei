@@ -26,21 +26,21 @@ TIER1=(
   com.huawei.android.findmyphone com.huawei.remotepassword
   com.huawei.contacts.sync com.huawei.contactscamcard com.huawei.numberidentity
   com.huawei.phoneservice com.huawei.phoneservice.overlay com.huawei.tips com.huawei.fastapp
-  com.huawei.mirror com.huawei.thememanager com.huawei.android.thememanager
-  com.huawei.livewallpaper.paradise com.huawei.commonwallpaper com.huawei.skytone com.huawei.lives
-  com.huawei.hicar com.huawei.smarthome com.huawei.ohos.smarthome com.huawei.easygo
-  com.huawei.nearby com.huawei.onehopsvcclient com.huawei.onehopsvchost com.huawei.synergy com.huawei.dmsdp
+  com.huawei.mirror com.huawei.thememanager
+  com.huawei.livewallpaper.paradise com.huawei.commonwallpaper com.huawei.lives
+  com.huawei.hicar com.huawei.smarthome com.huawei.ohos.smarthome
+  com.huawei.nearby com.huawei.onehopsvcclient com.huawei.onehopsvchost
   com.huawei.android.airsharing com.huawei.airlink com.huawei.android.instantshare com.huawei.instantshare
   com.huawei.hilink.framework com.huawei.ar.measure com.huawei.arengine.service com.huawei.vrservice
-  com.huawei.languagedownloader com.huawei.hff com.huawei.pcassistant com.huawei.hwpreview com.huawei.printservice
+  com.huawei.languagedownloader com.huawei.pcassistant com.huawei.printservice
   com.huawei.android.FloatTasks com.huawei.desktop.systemui com.huawei.desktop.explorer
   com.huawei.HwMultiScreenShot com.huawei.iconnect com.huawei.iconnect.ui com.huawei.mediacontroller
-  com.huawei.hwddmp com.huawei.hwdockbar com.huawei.hms5gkit.agentservice com.huawei.wifiprobqeservice
+  com.huawei.hwdockbar com.huawei.hms5gkit.agentservice com.huawei.wifiprobqeservice
   com.huawei.hwdiagnosis com.huawei.hwdetectrepair com.huawei.hiview com.huawei.hiviewtunnel
   com.huawei.mmitest com.huawei.android.chr com.huawei.def com.huawei.android.UEInfoCheck
   com.huawei.android.AutoRegSms com.huawei.rcsserviceapplication com.huawei.ohos.collaborationcenter
   com.huawei.ohos.mirror com.huawei.android.remotecontroller com.huawei.android.karaoke
-  com.huawei.devicegroupmanage com.huawei.distributedpasteboard com.huawei.trustcircle
+  com.huawei.trustcircle
   com.huawei.wallet.facard
 )
 
